@@ -349,21 +349,19 @@
 <div class="pw-modal-bg" id="seizoen-modal-bg" onclick="if(event.target===this)closeNieuwSeizoenModal()">
   <div class="pw-modal" style="max-width:420px;text-align:left;">
     <h3 style="text-align:center;">🌱 Nieuw seizoen starten</h3>
-    <p style="text-align:center;">Dit verbergt de huidige batch-cocktails en start een nieuw seizoen.</p>
+    <p style="text-align:center;">Verbergt huidige batch-cocktails en start een nieuw seizoen.</p>
     <label style="display:block;font-family:'DM Mono',monospace;font-size:11px;color:var(--white-hint);margin-bottom:.35rem;">NAAM NIEUW SEIZOEN</label>
     <input class="pw-input" id="seizoen-naam" type="text" placeholder="bijv. Zomer 2027" style="text-align:left;letter-spacing:0;margin-bottom:.75rem;">
     <label style="display:block;font-family:'DM Mono',monospace;font-size:11px;color:var(--white-hint);margin-bottom:.35rem;">ID (geen spaties, bijv. zomer2027)</label>
     <input class="pw-input" id="seizoen-id" type="text" placeholder="zomer2027" style="text-align:left;letter-spacing:0;margin-bottom:.75rem;">
     <div class="pw-error" id="seizoen-error"></div>
-    <!-- Droge-run preview -->
-    <div id="seizoen-preview" style="display:none;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:12px;margin-bottom:.75rem;font-family:'DM Mono',monospace;font-size:11px;color:var(--white-hint);line-height:1.6;"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="pw-btn" style="background:var(--border2);color:var(--white);flex:1;min-width:80px" onclick="closeNieuwSeizoenModal()">Annuleren</button>
-      <button class="pw-btn" style="background:var(--surface2);color:var(--gold);border:1px solid var(--gold);flex:1;min-width:80px;font-size:14px" onclick="previewNieuwSeizoen()">👁 Voorvertoning</button>
-      <button class="pw-btn" style="flex:2;min-width:120px" id="seizoen-start-btn" onclick="submitNieuwSeizoen()">🌱 Seizoen starten</button>
+    <div style="display:flex;gap:8px;">
+      <button class="pw-btn" style="background:var(--border2);color:var(--white);flex:1" onclick="closeNieuwSeizoenModal()">Annuleren</button>
+      <button class="pw-btn" style="flex:2" onclick="submitNieuwSeizoen()">🌱 Seizoen starten</button>
     </div>
   </div>
 </div>
+
 
 <script>
 // ========== CONFIG ==========
@@ -373,7 +371,6 @@ const LOCAL_KEY = 'casachow_v4'; // bump dit (v5, v6...) bij elke seizoenswissel
 const EDIT_PASSWORD = 'Casachow123@';
 
 // SECTION_ORDER wordt dynamisch gebouwd vanuit Supabase (_meta rij)
-// Nieuw seizoen toevoegen = knop in de app, geen code aanpassen nodig
 const VASTE_SECTIES_VOOR = [
   { id:'batch', label:'Batch', type:'batch',  group:'Batch' },
   { id:'acid',  label:'Acid calculator', type:'acid', group:'Tools' },
@@ -452,136 +449,10 @@ function updateLockUI() {
     btn.classList.remove('unlocked');
     btn.onclick = openPwModal;
   }
-  // Herbouw sidebar zodat "Nieuw seizoen" knop zichtbaar/onzichtbaar wordt
   if (SECTION_ORDER.length) buildSidebar();
 }
 function requireEdit(fn) {
   if (editUnlocked) { fn(); } else { openPwModal(); }
-}
-
-// ========== NIEUW SEIZOEN ==========
-const META_ROW_ID = '83c27f6b-5166-4660-a59f-8aa0d47b4dcd'; // _meta rij in Supabase
-
-function openNieuwSeizoenModal() {
-  // Autofill ID op basis van naam
-  document.getElementById('seizoen-naam').value = '';
-  document.getElementById('seizoen-id').value = '';
-  document.getElementById('seizoen-error').textContent = '';
-  document.getElementById('seizoen-modal-bg').classList.add('open');
-  document.getElementById('seizoen-naam').focus();
-  document.getElementById('seizoen-naam').oninput = function() {
-    const val = this.value.toLowerCase()
-      .replace(/\s+/g, '')
-      .replace(/[^a-z0-9]/g, '');
-    document.getElementById('seizoen-id').value = val;
-  };
-}
-function closeNieuwSeizoenModal() {
-  document.getElementById('seizoen-modal-bg').classList.remove('open');
-}
-
-function previewNieuwSeizoen() {
-  const naam = document.getElementById('seizoen-naam').value.trim();
-  const id   = document.getElementById('seizoen-id').value.trim().toLowerCase().replace(/\s/g,'');
-  const errEl = document.getElementById('seizoen-error');
-  const previewEl = document.getElementById('seizoen-preview');
-
-  if (!naam || !id) { errEl.textContent = 'Vul beide velden in'; previewEl.style.display='none'; return; }
-  errEl.textContent = '';
-
-  const batchCocktails = liveBatch.filter(c => !c.permanent);
-  const huidigSeizoenlijst = (window._lastMetaSeizoenlijst) || [
-    { id:'winter2026', label:'Winter 2026' },
-    { id:'zomer2026',  label:'Zomer 2026' },
-  ];
-  const nieuweLijst = [{ id, label: naam }, ...huidigSeizoenlijst];
-
-  let html = '<strong style="color:var(--gold);">Wat er gaat gebeuren:</strong><br><br>';
-
-  html += '🗂 <strong style="color:var(--white);">Menu na wisseling:</strong><br>';
-  html += '&nbsp;&nbsp;Batch: <span style="color:var(--gold);">Batch ' + naam + '</span><br>';
-  nieuweLijst.forEach((s, i) => {
-    html += '&nbsp;&nbsp;' + (i === 0 ? '→ ' : '&nbsp;&nbsp;') + s.label + (i === 0 ? ' <span style="color:var(--gold)">(nieuw)</span>' : '') + '<br>';
-  });
-
-  html += '<br>🙈 <strong style="color:var(--white);">Verborgen batch-cocktails (' + batchCocktails.length + '):</strong><br>';
-  if (batchCocktails.length === 0) {
-    html += '&nbsp;&nbsp;<em>Geen — batch is al leeg</em><br>';
-  } else {
-    batchCocktails.forEach(c => {
-      html += '&nbsp;&nbsp;· ' + (c.name || '?') + '<br>';
-    });
-  }
-  html += '<br>✅ <strong style="color:var(--white);">Pornstar martini</strong> blijft altijd staan.<br>';
-  html += '<br><span style="color:var(--gold);">⚠ Klik "Seizoen starten" om dit echt door te voeren.</span>';
-
-  previewEl.innerHTML = html;
-  previewEl.style.display = 'block';
-}
-
-async function submitNieuwSeizoen() {
-  const naam = document.getElementById('seizoen-naam').value.trim();
-  const id   = document.getElementById('seizoen-id').value.trim().toLowerCase().replace(/\s/g,'');
-  const errEl = document.getElementById('seizoen-error');
-  if (!naam || !id) { errEl.textContent = 'Vul beide velden in'; return; }
-  if (!/^[a-z0-9]+$/.test(id)) { errEl.textContent = 'ID mag alleen letters en cijfers bevatten'; return; }
-
-  errEl.textContent = '';
-  const btn = document.querySelector('#seizoen-modal-bg .pw-btn:last-child');
-  btn.textContent = 'Bezig...';
-  btn.disabled = true;
-
-  try {
-    // 1. Haal huidige _meta op om seizoenenlijst te lezen
-    const metaRes = await fetch(SUPABASE_URL + '/rest/v1/recepten?id=eq.' + META_ROW_ID + '&select=data', {
-      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
-    });
-    const metaRows = await metaRes.json();
-    const huidigData = metaRows[0]?.data || {};
-    const huidigSeizoenlijst = window._lastMetaSeizoenlijst = huidigData.seizoenen || [
-      { id:'winter2026', label:'Winter 2026' },
-      { id:'zomer2026',  label:'Zomer 2026' },
-      { id:'winter2025', label:'Winter 2025' },
-      { id:'zomer2025',  label:'Zomer 2025' },
-      { id:'winter2024', label:'Winter 2024' },
-      { id:'zomer2024',  label:'Zomer 2024' },
-    ];
-
-    // 2. Voeg nieuw seizoen bovenaan toe
-    const nieuweLijst = [{ id, label: naam }, ...huidigSeizoenlijst];
-
-    // 3. Verberg huidige batch-cocktails
-    const batchIds = liveBatch
-      .filter(c => c._rowid && !c.permanent)
-      .map(c => c._rowid);
-
-    for (const bid of batchIds) {
-      await fetch(SUPABASE_URL + '/rest/v1/recepten?id=eq.' + bid, {
-        method: 'PATCH',
-        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ data: Object.assign({}, liveBatch.find(c => c._rowid === bid), { _hidden: true }) })
-      });
-    }
-
-    // 4. Sla nieuwe seizoenenlijst op in _meta
-    await fetch(SUPABASE_URL + '/rest/v1/recepten?id=eq.' + META_ROW_ID, {
-      method: 'PATCH',
-      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ naam: '_meta', sectie: '_meta', data: { ...huidigData, seizoenen: nieuweLijst } })
-    });
-
-    // 5. Herlaad alles
-    closeNieuwSeizoenModal();
-    localStorage.removeItem(LOCAL_KEY); // reset cache
-    showToast('🌱 ' + naam + ' gestart! Voeg nu nieuwe batch-cocktails toe.', 4000);
-    await loadFromSupabase();
-    renderView('batch');
-
-  } catch(e) {
-    errEl.textContent = 'Fout: ' + e.message;
-    btn.textContent = '🌱 Seizoen starten';
-    btn.disabled = false;
-  }
 }
 
 // ========== STATE ==========
@@ -719,7 +590,7 @@ function buildSidebar() {
     nav.appendChild(btn);
   }
 
-  // Footer: toevoegen knop + nieuw seizoen knop (alleen zichtbaar als ingelogd)
+  // Footer: toevoegen knop
   const sep = document.createElement('div');
   sep.style.cssText = 'border-top:1px solid rgba(44,82,56,0.13);margin:1rem 0';
   nav.appendChild(sep);
@@ -737,6 +608,7 @@ function buildSidebar() {
     seizoenBtn.onclick = () => { closeSidebar(); openNieuwSeizoenModal(); };
     nav.appendChild(seizoenBtn);
   }
+
 }
 
 function setActiveNav(id) {
@@ -1222,6 +1094,79 @@ function closeSidebar() {
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('sidebar-overlay').classList.remove('visible');
   document.getElementById('burger-btn').classList.remove('open');
+}
+
+// ========== NIEUW SEIZOEN ==========
+const META_ROW_ID = '83c27f6b-5166-4660-a59f-8aa0d47b4dcd';
+
+function openNieuwSeizoenModal() {
+  document.getElementById('seizoen-naam').value = '';
+  document.getElementById('seizoen-id').value = '';
+  document.getElementById('seizoen-error').textContent = '';
+  document.getElementById('seizoen-modal-bg').classList.add('open');
+  document.getElementById('seizoen-naam').focus();
+  document.getElementById('seizoen-naam').oninput = function() {
+    const val = this.value.toLowerCase()
+      .replace(/\s+/g, '')
+      .replace(/[^a-z0-9]/g, '');
+    document.getElementById('seizoen-id').value = val;
+  };
+}
+function closeNieuwSeizoenModal() {
+  document.getElementById('seizoen-modal-bg').classList.remove('open');
+}
+async function submitNieuwSeizoen() {
+  const naam = document.getElementById('seizoen-naam').value.trim();
+  const id   = document.getElementById('seizoen-id').value.trim().toLowerCase().replace(/\s/g,'');
+  const errEl = document.getElementById('seizoen-error');
+  if (!naam || !id) { errEl.textContent = 'Vul beide velden in'; return; }
+  if (!/^[a-z0-9]+$/.test(id)) { errEl.textContent = 'ID mag alleen letters en cijfers bevatten'; return; }
+  errEl.textContent = '';
+  const btn = document.querySelector('#seizoen-modal-bg .pw-btn:last-child');
+  btn.textContent = 'Bezig...';
+  btn.disabled = true;
+  try {
+    const metaRes = await fetch(SUPABASE_URL + '/rest/v1/recepten?id=eq.' + META_ROW_ID + '&select=data', {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+    });
+    const metaRows = await metaRes.json();
+    const huidigData = metaRows[0]?.data || {};
+    const huidigSeizoenlijst = window._lastMetaSeizoenlijst = huidigData.seizoenen || [
+      { id:'winter2026', label:'Winter 2026' },
+      { id:'zomer2026',  label:'Zomer 2026' },
+      { id:'winter2025', label:'Winter 2025' },
+      { id:'zomer2025',  label:'Zomer 2025' },
+      { id:'winter2024', label:'Winter 2024' },
+      { id:'zomer2024',  label:'Zomer 2024' },
+    ];
+    const nieuweLijst = [{ id, label: naam }, ...huidigSeizoenlijst];
+    const batchIds = liveBatch
+      .filter(c => c._rowid && !c.permanent)
+      .map(c => c._rowid);
+    for (const bid of batchIds) {
+      const cocktail = liveBatch.find(c => c._rowid === bid);
+      const { _rowid, _sectie, ...dataVelden } = cocktail;
+      await fetch(SUPABASE_URL + '/rest/v1/recepten?id=eq.' + bid, {
+        method: 'PATCH',
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ data: { ...dataVelden, _hidden: true } })
+      });
+    }
+    await fetch(SUPABASE_URL + '/rest/v1/recepten?id=eq.' + META_ROW_ID, {
+      method: 'PATCH',
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ naam: '_meta', sectie: '_meta', data: { ...huidigData, seizoenen: nieuweLijst } })
+    });
+    closeNieuwSeizoenModal();
+    localStorage.removeItem(LOCAL_KEY);
+    showToast('🌱 ' + naam + ' gestart! Voeg nu nieuwe batch-cocktails toe.', 4000);
+    await loadFromSupabase();
+    renderView('batch');
+  } catch(e) {
+    errEl.textContent = 'Fout: ' + e.message;
+    btn.textContent = '🌱 Seizoen starten';
+    btn.disabled = false;
+  }
 }
 
 // ========== START ==========
