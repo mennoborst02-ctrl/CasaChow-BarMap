@@ -73,7 +73,9 @@
   .card-ing li span:first-child{color:var(--white)}
   .card-ing .amt{color:var(--white-muted);font-family:'DM Mono',monospace;font-size:12px;white-space:nowrap;margin-left:8px}
   .card-actions{display:flex;gap:6px;margin-top:10px}
-  .btn-sm{padding:4px 10px;border-radius:var(--radius);border:1px solid var(--border2);background:none;color:var(--white-hint);font-size:12px;cursor:pointer;transition:all .15s}
+  .btn-sm{width:32px;height:32px;border-radius:50%;border:none;background:var(--gold);color:var(--green-dark);font-size:15px;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
+.btn-sm:hover{opacity:.8;transform:scale(1.1)}
+.btn-sm.danger{background:var(--red);color:#fff}
   .btn-sm:hover{border-color:var(--gold);color:var(--gold)}
   .btn-sm.danger:hover{border-color:var(--red);color:var(--red)}
   .btn-add{background:none;border:1px dashed var(--border2);border-radius:var(--radius-lg);padding:1.25rem;color:var(--white-hint);font-size:13px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
@@ -467,19 +469,36 @@ async function init() {
 // ========== DATA ==========
 async function loadFromSupabase() {
   try {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/recepten?select=*&order=volgorde', {
-      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+    const res = await fetch(SUPABASE_URL + '/rest/v1/recepten?select=*&order=volgorde.asc', {
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      }
     });
-    if (!res.ok) throw new Error(res.status);
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      throw new Error('HTTP ' + res.status + ' ' + errText);
+    }
     const rows = await res.json();
+    if (!Array.isArray(rows)) throw new Error('Onverwacht antwoord: ' + JSON.stringify(rows).slice(0,100));
     localStorage.setItem(LOCAL_KEY, JSON.stringify(rows));
     processData(rows);
     renderView(currentView);
   } catch(e) {
-    console.warn('Supabase error:', e);
+    console.error('Supabase fout:', e);
+    // Probeer nogmaals na 3 seconden (bijv. bij tijdelijk netwerk issue)
+    if (!loadFromSupabase._retried) {
+      loadFromSupabase._retried = true;
+      setTimeout(loadFromSupabase, 3000);
+    }
     if (!Object.keys(allData).length) {
       document.getElementById('content-area').innerHTML =
-        '<div style="color:var(--white-hint);padding:40px;text-align:center;font-family:DM Mono,monospace;">Verbinding mislukt. Controleer netwerk en herlaad.</div>';
+        '<div style="color:var(--white-hint);padding:40px;text-align:center;font-family:DM Mono,monospace;">' +
+        '⚠️ Laden mislukt<br><span style="font-size:11px;opacity:.7;">' + e.message + '</span><br><br>' +
+        '<button onclick="loadFromSupabase._retried=false;loadFromSupabase()" style="margin-top:8px;padding:8px 20px;background:var(--gold);color:var(--green-dark);border:none;border-radius:var(--radius);font-family:Bebas Neue,sans-serif;font-size:16px;cursor:pointer;letter-spacing:.05em">↺ Opnieuw proberen</button>' +
+        '</div>';
     }
   }
 }
@@ -583,8 +602,8 @@ function renderBatch(content) {
     if (!c.permanent) {
       const rid = c._rowid || '';
       html += '<div style="margin-top:8px;display:flex;gap:6px;">' +
-        '<button class="btn-sm" onclick="requireEdit(()=>openEdit(\'' + rid + '\',\'batch\'))">&#9999; Bewerken</button>' +
-        '<button class="btn-sm danger" onclick="requireEdit(()=>hideRecept(\'' + rid + '\'))">&#128465;</button>' +
+        '<button class="btn-sm" title="Bewerken" onclick="requireEdit(()=>openEdit(\'' + rid + '\',\'batch\'))">✏️</button>' +
+        '<button class="btn-sm danger" title="Verwijderen" onclick="requireEdit(()=>hideRecept(\'' + rid + '\'))">🗑️</button>' +
         '</div>';
     }
     html += '</div>';
@@ -614,8 +633,8 @@ function renderSection(id, label, content) {
       html += '<li><span>' + esc(ing.name) + '</span><span class="amt">' + esc(ing.amt || '') + '</span></li>';
     }
     html += '</ul><div class="card-actions">' +
-      '<button class="btn-sm" onclick="requireEdit(()=>openEdit(\'' + rid + '\',\'section\'))">&#9999; Bewerken</button>' +
-      '<button class="btn-sm danger" onclick="requireEdit(()=>hideRecept(\'' + rid + '\'))">&#128465;</button>' +
+      '<button class="btn-sm" title="Bewerken" onclick="requireEdit(()=>openEdit(\'' + rid + '\',\'section\'))">✏️</button>' +
+      '<button class="btn-sm danger" title="Verwijderen" onclick="requireEdit(()=>hideRecept(\'' + rid + '\'))">🗑️</button>' +
       '</div></div>';
   }
 
@@ -642,8 +661,8 @@ function renderLosse(id, label, content) {
       html += '</ol>';
     }
     html += '<div style="margin-top:10px;display:flex;gap:6px;">' +
-      '<button class="btn-sm" onclick="requireEdit(()=>openEdit(\'' + rid + '\',\'losse\'))">&#9999; Bewerken</button>' +
-      '<button class="btn-sm danger" onclick="requireEdit(()=>hideRecept(\'' + rid + '\'))">&#128465;</button>' +
+      '<button class="btn-sm" title="Bewerken" onclick="requireEdit(()=>openEdit(\'' + rid + '\',\'losse\'))">✏️</button>' +
+      '<button class="btn-sm danger" title="Verwijderen" onclick="requireEdit(()=>hideRecept(\'' + rid + '\'))">🗑️</button>' +
       '</div></div>';
   }
 
