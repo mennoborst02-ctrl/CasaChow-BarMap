@@ -1,1905 +1,923 @@
 <!DOCTYPE html>
-<!-- v1780495873171782187 -->
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Barmap - Casa Chow</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --cream:#f0ecc8;
-  --green:#3a6b47;
-  --green-dark:#2c5238;
-  --gold:#c8a020;
-  --white:#fff;
-  --white-muted:rgba(255,255,255,0.72);
-  --white-hint:rgba(255,255,255,0.38);
-  --border:rgba(255,255,255,0.13);
-  --border2:rgba(255,255,255,0.28);
-  --surface:rgba(0,0,0,0.15);
-  --surface2:rgba(0,0,0,0.22);
-  --radius:8px;--radius-lg:14px;
-}
-body{background:var(--cream);color:var(--green-dark);font-family:DM Sans,sans-serif;font-size:15px;line-height:1.5;min-height:100vh}
-.header{background:var(--cream);padding:1.1rem 2rem;display:flex;align-items:center;gap:1.25rem;border-bottom:2px solid rgba(44,82,56,0.18)}
-.header-logo{height:54px;width:auto}
-.header-text{display:flex;flex-direction:column;gap:1px}
-.header-brand{font-family:Bebas Neue,sans-serif;font-size:22px;letter-spacing:.1em;color:var(--green-dark);line-height:1}
-.header-sub{font-family:DM Mono,monospace;font-size:10px;color:rgba(44,82,56,0.45);text-transform:uppercase;letter-spacing:.1em}
-.layout{display:block;min-height:calc(100vh - 74px);position:relative}
-.sidebar{background:var(--cream);padding:1.5rem 0;border-right:2px solid rgba(44,82,56,0.13);overflow-y:auto;position:fixed;top:74px;left:0;width:230px;height:calc(100vh - 74px);z-index:100;transform:translateX(0);transition:transform .25s ease;box-shadow:4px 0 16px rgba(0,0,0,0.12)}
-.sidebar.hidden{transform:translateX(-100%)}
-.sidebar-overlay{display:none;position:fixed;inset:0;z-index:99;background:rgba(0,0,0,0.25)}
-.sidebar-overlay.visible{display:block}
-.burger-btn{background:none;border:none;cursor:pointer;padding:.5rem;display:flex;flex-direction:column;gap:5px;justify-content:center;margin-left:auto}
-.burger-btn span{display:block;width:22px;height:2px;background:var(--green-dark);border-radius:2px;transition:transform .2s,opacity .2s}
-.burger-btn.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
-.burger-btn.open span:nth-child(2){opacity:0}
-.burger-btn.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-.sidebar-label{font-family:Bebas Neue,sans-serif;font-size:12px;letter-spacing:.14em;color:rgba(44,82,56,0.38);padding:0 1.25rem;margin-bottom:.3rem;margin-top:1.25rem}
-.sidebar-label:first-child{margin-top:0}
-.sidebar-label.current{color:var(--green);opacity:1}
-.tab-btn{display:block;width:100%;text-align:left;background:none;border:none;color:rgba(44,82,56,0.55);font-family:DM Sans,sans-serif;font-size:13px;padding:.45rem 1.25rem;cursor:pointer;transition:color .12s,background .12s;border-left:3px solid transparent;line-height:1.3}
-.tab-btn:hover{color:var(--green-dark);background:rgba(58,107,71,0.08)}
-.tab-btn.active{color:var(--green-dark);border-left-color:var(--green);background:rgba(58,107,71,0.1);font-weight:500}
-.tab-btn.placeholder{color:rgba(44,82,56,0.3);cursor:default;font-style:italic}
-.tab-btn.placeholder:hover{background:none}
-.tab-badge{font-family:DM Mono,monospace;font-size:9px;background:rgba(58,107,71,0.12);color:var(--green);padding:1px 5px;border-radius:3px;margin-left:5px;vertical-align:middle}
-.tab-badge.current{background:var(--green);color:var(--white)}
-.tab-btn.sidebar-section{font-family:Bebas Neue,sans-serif;font-size:13px;letter-spacing:.1em;color:rgba(44,82,56,0.5);padding:.5rem 1.25rem;margin-top:.9rem;border-left:3px solid transparent}
-.tab-btn.sidebar-section:hover{color:var(--green-dark);background:rgba(58,107,71,0.08)}
-.tab-btn.sidebar-section.active{color:var(--green-dark);border-left-color:var(--green);background:rgba(58,107,71,0.1)}
-.main{background:var(--green);padding:2rem;color:var(--white);min-height:calc(100vh - 74px)}
-.main.edit-active{padding-bottom:80px}
-.main-inner{max-width:660px}
-.page-title{font-family:Bebas Neue,sans-serif;font-size:32px;letter-spacing:.06em;color:var(--gold);margin-bottom:3px;text-transform:uppercase}
-.page-sub{font-family:DM Mono,monospace;font-size:11px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1.75rem}
-.scale-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:1.5rem;padding:1.2rem;background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border)}
-.scale-field{display:flex;flex-direction:column;gap:5px}
-.scale-field label{font-family:DM Mono,monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em}
-.scale-field input{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--white);font-family:DM Mono,monospace;font-size:15px;font-weight:500;padding:8px 10px;width:100%;outline:none;transition:border-color .15s;-moz-appearance:textfield}
-.scale-field input::-webkit-outer-spin-button,.scale-field input::-webkit-inner-spin-button{-webkit-appearance:none}
-.scale-field input:focus{border-color:var(--gold)}
-.hint-text{font-size:12px;color:var(--white-hint);margin-bottom:1.2rem}
-.ing-table{width:100%;border-collapse:collapse;margin-bottom:1.25rem}
-.ing-table thead th{font-family:DM Mono,monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em;font-weight:400;padding:0 0 10px;text-align:left;border-bottom:1px solid var(--border)}
-.ing-table thead th:last-child{text-align:right}
-.ing-table tbody tr:last-child td{border-bottom:none}
-.ing-table td{padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;vertical-align:middle;color:var(--white-muted)}
-.ing-table td:first-child{color:var(--white)}
-.ing-table td:last-child{text-align:right}
-.ing-input-wrap{display:flex;align-items:center;gap:5px;justify-content:flex-end}
-.ing-input{background:var(--surface2);border:1px solid transparent;border-radius:6px;color:var(--white);font-family:DM Mono,monospace;font-size:14px;font-weight:500;padding:4px 8px;width:90px;text-align:right;outline:none;transition:border-color .15s,background .15s;-moz-appearance:textfield}
-.ing-input::-webkit-outer-spin-button,.ing-input::-webkit-inner-spin-button{-webkit-appearance:none}
-.ing-input:hover{border-color:var(--border2)}
-.ing-input:focus{border-color:var(--gold);background:rgba(200,160,32,0.08)}
-.ing-unit{font-size:12px;color:var(--white-hint);font-family:DM Mono,monospace}
-.ing-unit-select{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--white);font-size:13px;padding:7px 6px;outline:none;cursor:pointer}
-.ing-unit-select:focus{border-color:var(--gold)}
-.ing-row-edit{display:grid;grid-template-columns:1fr 80px 90px 32px;gap:6px;margin-bottom:6px;align-items:center}
-.ing-special{color:var(--white-hint);font-style:italic;font-size:13px}
-.note-box{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:var(--radius);padding:1rem 1.25rem;font-size:13px;color:var(--white-muted);line-height:1.7}
-.juice-section-title{font-family:Bebas Neue,sans-serif;font-size:15px;color:var(--gold);letter-spacing:.1em;margin:1.5rem 0 .75rem;text-transform:uppercase}
-.juice-output-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
-.juice-output{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:.85rem 1rem}
-.juice-output label{font-family:DM Mono,monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:3px}
-.juice-output .val{font-family:DM Mono,monospace;font-size:18px;font-weight:600;color:var(--white)}
-.water-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1rem}
-.water-label-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.6rem}
-.water-label-row span{font-family:DM Mono,monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em}
-.water-label-row .water-total{color:var(--gold);font-size:13px}
-.water-bar{display:grid;grid-template-columns:1fr 1fr;border-radius:6px;overflow:hidden;border:1px solid var(--border2)}
-.water-seg{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;padding:.65rem}
-.water-seg.a{background:rgba(200,160,32,0.18)}
-.water-seg.b{background:rgba(255,255,255,0.05)}
-.water-seg .w-lbl{font-family:DM Mono,monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;text-align:center}
-.water-seg .w-amt{font-family:DM Mono,monospace;font-size:15px;font-weight:600;color:var(--white)}
-.water-note{font-size:12px;color:var(--white-hint);margin-top:.5rem;line-height:1.5}
-.steps-list{list-style:none;counter-reset:steps;margin-top:1rem}
-.steps-list li{counter-increment:steps;display:flex;gap:12px;font-size:13px;color:var(--white-muted);line-height:1.6;padding:8px 0;border-bottom:1px solid var(--border)}
-.steps-list li:last-child{border-bottom:none}
-.steps-list li::before{content:counter(steps);font-family:Bebas Neue,sans-serif;font-size:17px;color:var(--gold);min-width:20px;padding-top:1px}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --cream:#f0ecc8;
+    --green:#3a6b47;
+    --green-dark:#2c5238;
+    --gold:#c8a020;
+    --white:#fff;
+    --white-muted:rgba(255,255,255,0.72);
+    --white-hint:rgba(255,255,255,0.38);
+    --border:rgba(255,255,255,0.13);
+    --border2:rgba(255,255,255,0.28);
+    --surface:rgba(0,0,0,0.15);
+    --surface2:rgba(0,0,0,0.22);
+    --radius:8px;--radius-lg:14px;
+    --red:#f55;
+    --sidebar-w:230px;
+  }
+  body{background:var(--cream);color:var(--green-dark);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
 
-/* RECIPE CARD - for non-batch cocktails */
-.recipe-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.5rem}
-.recipe-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem 1.25rem;cursor:pointer;transition:border-color .15s,background .15s}
-.recipe-card:hover{border-color:var(--border2);background:rgba(0,0,0,0.22)}
-.recipe-card.active{border-color:var(--gold);background:rgba(200,160,32,0.07)}
-.recipe-card-name{font-family:Bebas Neue,sans-serif;font-size:17px;letter-spacing:.04em;color:var(--white);margin-bottom:3px}
-.recipe-card-meta{font-size:11px;color:var(--white-hint)}
-.recipe-detail{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem}
-.recipe-detail-title{font-family:Bebas Neue,sans-serif;font-size:26px;letter-spacing:.04em;color:var(--gold);margin-bottom:1rem}
-.recipe-ing-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:14px}
-.recipe-ing-row:last-child{border-bottom:none}
-.recipe-ing-name{color:var(--white)}
-.recipe-ing-amt{color:var(--white-muted);font-family:DM Mono,monospace;font-size:13px}
-.recipe-note{margin-top:1rem;font-size:13px;color:var(--white-hint);font-style:italic}
+  /* HEADER */
+  .header{background:var(--cream);padding:1.1rem 2rem;display:flex;align-items:center;gap:1.25rem;border-bottom:2px solid rgba(44,82,56,0.18);flex-shrink:0}
+  .header-logo{height:48px;width:auto}
+  .header-brand{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.1em;color:var(--green-dark);line-height:1}
+  .header-sub{font-family:'DM Mono',monospace;font-size:10px;color:rgba(44,82,56,0.45);text-transform:uppercase;letter-spacing:.1em}
+  .burger-btn{background:none;border:none;cursor:pointer;padding:.5rem;display:flex;flex-direction:column;gap:5px;margin-left:auto}
+  .burger-btn span{display:block;width:22px;height:2px;background:var(--green-dark);border-radius:2px;transition:transform .2s,opacity .2s}
+  .burger-btn.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .burger-btn.open span:nth-child(2){opacity:0}
+  .burger-btn.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 
-/* PLACEHOLDER */
-.placeholder-box{background:var(--surface);border:1px dashed var(--border2);border-radius:var(--radius-lg);padding:2rem;text-align:center;color:var(--white-hint);font-size:14px}
-.placeholder-box .ph-icon{font-size:32px;margin-bottom:.75rem;opacity:.4}
-.placeholder-box .ph-title{font-family:Bebas Neue,sans-serif;font-size:20px;color:var(--gold);opacity:.5;letter-spacing:.06em;margin-bottom:.5rem}
+  /* LAYOUT */
+  .layout{display:flex;flex:1;position:relative;overflow:hidden}
 
-@media(max-width:700px){
-  .main{padding:1.25rem}
-  .scale-row{grid-template-columns:1fr 1fr}
-  .juice-output-row{grid-template-columns:1fr 1fr}
-  .recipe-grid{grid-template-columns:1fr}
-  .header{padding:1rem 1.25rem}
-  .header-logo{height:42px}
-  .sidebar{width:80vw;max-width:300px}
-  .tab-btn.sidebar-section{font-size:14px}
-}
-</style>
-<style>
-/* ── MEPLIJST ── */
-.meplijst-btn{border-bottom:2px solid var(--gold);margin-bottom:.25rem;color:var(--green-dark) !important;font-weight:500}
-.meplijst-btn.active{background:rgba(200,160,32,0.15) !important;border-left-color:var(--gold) !important}
-.mep-section-title{font-family:Bebas Neue,sans-serif;font-size:13px;color:var(--gold);letter-spacing:.12em;margin:1.25rem 0 .5rem;opacity:.7;text-transform:uppercase}
-.mep-item{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:opacity .15s}
-.mep-item:last-child{border-bottom:none}
-.mep-item.done{opacity:.45}
-.mep-check{width:22px;height:22px;border:2px solid var(--border2);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:background .15s,border-color .15s}
-.mep-item.done .mep-check{background:var(--gold);border-color:var(--gold)}
-.mep-check svg{width:13px;height:13px;fill:var(--green-dark);display:none}
-.mep-item.done .mep-check svg{display:block}
-.mep-name{font-size:14px;color:var(--white);flex:1}
-.mep-item.done .mep-name{text-decoration:line-through;color:var(--white-hint)}
-.mep-note{font-size:12px;color:var(--white-hint);font-style:italic}
-.mep-week{font-family:DM Mono,monospace;font-size:11px;color:var(--hint-on-green);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1rem}
-.mep-reset-btn{background:none;border:1px solid var(--border2);color:var(--white-hint);border-radius:var(--radius);font-size:12px;padding:5px 12px;cursor:pointer;transition:border-color .15s}
-.mep-reset-btn:hover{border-color:var(--gold);color:var(--gold)}
-.mep-progress{height:4px;background:rgba(255,255,255,0.1);border-radius:2px;margin-bottom:1.5rem;overflow:hidden}
-.mep-progress-bar{height:100%;background:var(--gold);border-radius:2px;transition:width .3s}
+  /* SIDEBAR */
+  #sidebar{
+    background:var(--cream);border-right:2px solid rgba(44,82,56,0.13);
+    overflow-y:auto;width:var(--sidebar-w);flex-shrink:0;
+    padding:1.5rem 0;
+  }
+  .sidebar-label{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:.14em;color:rgba(44,82,56,0.38);padding:0 1.25rem;margin-bottom:.3rem;margin-top:1.25rem;display:block}
+  .sidebar-label:first-child{margin-top:0}
+  .nav-item{display:block;width:100%;text-align:left;background:none;border:none;color:rgba(44,82,56,0.55);font-family:'DM Sans',sans-serif;font-size:13px;padding:.45rem 1.25rem;cursor:pointer;transition:color .12s,background .12s;border-left:3px solid transparent;line-height:1.3}
+  .nav-item:hover{color:var(--green-dark);background:rgba(58,107,71,0.08)}
+  .nav-item.active{color:var(--green-dark);border-left-color:var(--green);background:rgba(58,107,71,0.1);font-weight:500}
+  .nav-item.batch-item{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.06em;color:var(--gold)}
+  .nav-item.batch-item.active{border-left-color:var(--gold)}
+  .nav-add{color:rgba(44,82,56,0.4)!important;font-style:italic}
+  .sidebar-overlay{display:none;position:fixed;inset:0;z-index:99;background:rgba(0,0,0,0.25)}
+  .sidebar-overlay.visible{display:block}
 
-/* ── EDIT MODE ── */
-.edit-fab{position:fixed;bottom:24px;right:24px;z-index:200;background:var(--green);border:2px solid var(--gold);border-radius:50%;width:52px;height:52px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.3);transition:background .15s}
-.edit-fab:hover{background:var(--green-dark)}
-.edit-fab svg{width:22px;height:22px;fill:var(--gold)}
-.edit-fab.active{background:var(--gold)}
-.edit-fab.active svg{fill:var(--green-dark)}
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:300;align-items:center;justify-content:center}
-.modal-overlay.visible{display:flex}
-.modal{background:var(--green);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:2rem;width:90vw;max-width:560px;max-height:88vh;overflow-y:auto;position:relative}
-.modal-title{font-family:Bebas Neue,sans-serif;font-size:24px;color:var(--gold);letter-spacing:.06em;margin-bottom:1.25rem}
-.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--white-hint);font-size:22px;cursor:pointer;line-height:1}
-.modal-close:hover{color:var(--white)}
-.form-field{display:flex;flex-direction:column;gap:5px;margin-bottom:1rem}
-.form-field label{font-family:DM Mono,monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em}
-.form-field input,.form-field select,.form-field textarea{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--white);font-family:DM Sans,sans-serif;font-size:14px;padding:8px 10px;outline:none;transition:border-color .15s;width:100%}
-.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--gold)}
-.form-field textarea{resize:vertical;min-height:80px;font-family:DM Sans,sans-serif}
-.ing-row-edit{display:grid;grid-template-columns:1fr 80px 90px 32px;gap:6px;margin-bottom:6px;align-items:center}
-.ing-row-edit input{margin:0;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--white);font-family:DM Sans,sans-serif;font-size:14px;padding:7px 10px;outline:none}
-.ing-row-edit input:focus{border-color:var(--gold)}
-.btn-add-ing{background:none;border:1px dashed var(--border2);border-radius:var(--radius);color:var(--white-hint);font-size:13px;padding:6px;cursor:pointer;width:100%;margin-bottom:1rem;transition:border-color .15s,color .15s}
-.btn-add-ing:hover{border-color:var(--gold);color:var(--gold)}
-.btn-remove{background:none;border:none;color:var(--white-hint);cursor:pointer;font-size:18px;line-height:1;padding:4px}
-.btn-remove:hover{color:#f55}
-.btn-primary{background:var(--gold);color:var(--green-dark);border:none;border-radius:var(--radius);font-family:Bebas Neue,sans-serif;font-size:18px;letter-spacing:.06em;padding:10px 24px;cursor:pointer;transition:opacity .15s;width:100%;margin-top:.5rem}
-.btn-primary:hover{opacity:.85}
-.btn-secondary{background:none;border:1px solid var(--border2);color:var(--white-muted);border-radius:var(--radius);font-family:DM Sans,sans-serif;font-size:14px;padding:8px 16px;cursor:pointer;transition:border-color .15s;margin-right:8px}
-.btn-secondary:hover{border-color:var(--gold);color:var(--gold)}
-.edit-bar{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--green-dark);border-top:2px solid var(--gold);padding:.75rem 1.5rem;z-index:150;gap:10px;flex-wrap:wrap;align-items:center}
-.edit-bar.visible{display:flex}
-body.edit-active .main{padding-bottom:80px}
-.edit-btn{background:var(--gold);color:var(--green-dark);border:none;border-radius:var(--radius);font-family:Bebas Neue,sans-serif;font-size:15px;letter-spacing:.06em;padding:8px 18px;cursor:pointer;transition:opacity .15s}
-.edit-btn:hover{opacity:.85}
-.edit-btn.danger{background:none;border:1px solid #f55;color:#f55}
-.edit-btn.danger:hover{background:#f55;color:var(--white)}
-.edit-btn.secondary{background:none;border:1px solid var(--border2);color:var(--white-muted)}
-.season-switch{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1rem}
-.season-switch-title{font-family:Bebas Neue,sans-serif;font-size:16px;color:var(--gold);letter-spacing:.08em;margin-bottom:.75rem}
-.parse-area{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--white);font-family:DM Mono,monospace;font-size:12px;padding:10px;width:100%;min-height:120px;resize:vertical;outline:none}
-.parse-area:focus{border-color:var(--gold)}
-.tab-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
-.tab-pill{background:var(--surface);border:1px solid var(--border);border-radius:20px;color:var(--white-muted);font-size:12px;padding:4px 12px;cursor:pointer;transition:all .12s}
-.tab-pill.active{background:var(--gold);color:var(--green-dark);border-color:var(--gold);font-weight:500}
-.pwd-overlay{display:flex;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:400;align-items:center;justify-content:center}
-.pwd-box{background:var(--green);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:2rem;width:320px;text-align:center}
-.pwd-title{font-family:Bebas Neue,sans-serif;font-size:26px;color:var(--gold);margin-bottom:1rem}
-.pwd-input{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--white);font-size:16px;padding:10px;width:100%;outline:none;text-align:center;margin-bottom:.75rem}
-.pwd-input:focus{border-color:var(--gold)}
-.pwd-error{color:#f55;font-size:13px;margin-bottom:.75rem;display:none}
-.sync-indicator{font-family:DM Mono,monospace;font-size:11px;color:var(--white-hint);margin-left:auto}
-.recipe-card-edit{position:relative}
-.card-edit-btn{position:absolute;top:6px;right:6px;background:var(--gold);border:none;border-radius:4px;color:var(--green-dark);font-size:11px;font-family:Bebas Neue,sans-serif;letter-spacing:.06em;padding:2px 8px;cursor:pointer;opacity:0;transition:opacity .15s}
-.recipe-card:hover .card-edit-btn{opacity:1}
+  /* MAIN */
+  #main{background:var(--green);flex:1;overflow-y:auto;padding:2rem;color:var(--white)}
+  .page-title{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:.06em;color:var(--gold);margin-bottom:3px}
+  .page-sub{font-family:'DM Mono',monospace;font-size:11px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1.75rem}
+
+  /* COCKTAIL CARDS (seizoen) */
+  .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:1rem}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem 1.25rem;transition:border-color .15s}
+  .card:hover{border-color:var(--border2)}
+  .card-name{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.04em;color:var(--white);margin-bottom:6px}
+  .card-note{font-size:12px;color:var(--gold);border-left:3px solid var(--gold);padding-left:8px;margin-bottom:10px;line-height:1.5}
+  .card-ing{list-style:none}
+  .card-ing li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--white-muted)}
+  .card-ing li:last-child{border-bottom:none}
+  .card-ing li span:first-child{color:var(--white)}
+  .card-ing .amt{color:var(--white-muted);font-family:'DM Mono',monospace;font-size:12px;white-space:nowrap;margin-left:8px}
+  .card-actions{display:flex;gap:6px;margin-top:10px}
+  .btn-sm{padding:4px 10px;border-radius:var(--radius);border:1px solid var(--border2);background:none;color:var(--white-hint);font-size:12px;cursor:pointer;transition:all .15s}
+  .btn-sm:hover{border-color:var(--gold);color:var(--gold)}
+  .btn-sm.danger:hover{border-color:var(--red);color:var(--red)}
+  .btn-add{background:none;border:1px dashed var(--border2);border-radius:var(--radius-lg);padding:1.25rem;color:var(--white-hint);font-size:13px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+  .btn-add:hover{border-color:var(--gold);color:var(--gold)}
+
+  /* BATCH CALCULATOR */
+  .batch-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;flex-wrap:wrap;gap:12px}
+  .scale-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.85rem 1.25rem}
+  .scale-row label{font-family:'DM Mono',monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em}
+  .scale-row input{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--white);font-family:'DM Mono',monospace;font-size:16px;font-weight:500;padding:6px 10px;width:70px;text-align:center;outline:none;-moz-appearance:textfield}
+  .scale-row input::-webkit-outer-spin-button,.scale-row input::-webkit-inner-spin-button{-webkit-appearance:none}
+  .scale-row input:focus{border-color:var(--gold)}
+  .batch-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .batch-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem 1.25rem}
+  .batch-card-name{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.04em;color:var(--gold);margin-bottom:3px}
+  .batch-card-note{font-size:12px;color:var(--white-hint);font-style:italic;margin-bottom:6px;line-height:1.5}
+  .batch-card-base{font-family:'DM Mono',monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+  .batch-ing{list-style:none}
+  .batch-ing li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--white-muted)}
+  .batch-ing li:last-child{border-bottom:none}
+  .batch-ing li span:first-child{color:var(--white)}
+  .batch-ing .ml{color:var(--gold);font-family:'DM Mono',monospace;font-size:13px;font-weight:500;white-space:nowrap;margin-left:8px}
+
+  /* ACID CALCULATOR */
+  .acid-selector{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem}
+  .acid-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;cursor:pointer;transition:border-color .15s,background .15s}
+  .acid-card:hover{border-color:var(--border2);background:rgba(0,0,0,0.22)}
+  .acid-card.active{border-color:var(--gold);background:rgba(200,160,32,0.07)}
+  .acid-card-name{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:.04em;color:var(--white);margin-bottom:2px}
+  .acid-card-meta{font-size:11px;color:var(--white-hint)}
+  .acid-detail{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem}
+  .acid-detail-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.04em;color:var(--gold);margin-bottom:1rem}
+  .acid-input-row{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:1rem}
+  .acid-input-row label{font-family:'DM Mono',monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+  .acid-input-row input{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);color:var(--white);font-family:'DM Mono',monospace;font-size:16px;font-weight:500;padding:7px 10px;width:90px;text-align:center;outline:none;-moz-appearance:textfield}
+  .acid-input-row input::-webkit-outer-spin-button,.acid-input-row input::-webkit-inner-spin-button{-webkit-appearance:none}
+  .acid-input-row input:focus{border-color:var(--gold)}
+  .acid-section-title{font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--gold);letter-spacing:.1em;margin:1.25rem 0 .6rem;text-transform:uppercase}
+  .acid-output-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+  .acid-output{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:.85rem 1rem}
+  .acid-output label{font-family:'DM Mono',monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:3px}
+  .acid-output .val{font-family:'DM Mono',monospace;font-size:20px;font-weight:600;color:var(--white)}
+  .acid-water-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1rem}
+  .acid-water-label-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;font-size:13px;color:var(--white-muted)}
+  .acid-water-total{font-family:'DM Mono',monospace;color:var(--white);font-weight:600}
+  .acid-water-bar{display:grid;grid-template-columns:1fr 1fr;border-radius:6px;overflow:hidden;border:1px solid var(--border2)}
+  .acid-water-seg{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;padding:.65rem}
+  .acid-water-seg.a{background:rgba(200,160,32,0.18)}
+  .acid-water-seg.b{background:rgba(255,255,255,0.05)}
+  .acid-water-seg .w-lbl{font-family:'DM Mono',monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;text-align:center}
+  .acid-water-seg .w-amt{font-family:'DM Mono',monospace;font-size:15px;font-weight:600;color:var(--white)}
+  .acid-water-note{font-size:12px;color:var(--white-hint);margin-top:.6rem;line-height:1.5}
+  .acid-steps{list-style:none;counter-reset:steps;margin-top:.75rem}
+  .acid-steps li{counter-increment:steps;display:flex;gap:12px;font-size:13px;color:var(--white-muted);line-height:1.6;padding:7px 0;border-bottom:1px solid var(--border)}
+  .acid-steps li:last-child{border-bottom:none}
+  .acid-steps li::before{content:counter(steps);font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--gold);min-width:20px;padding-top:1px}
+  .acid-note{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:var(--radius);padding:.85rem 1.25rem;font-size:13px;color:var(--white-muted);line-height:1.7;margin-top:1rem}
+
+  /* RECEPTEN (siropen/losse) */
+  .recept-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem 1.25rem;margin-bottom:12px}
+  .recept-card h3{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.04em;color:var(--gold);margin-bottom:6px}
+  .recept-supplies{font-size:12px;color:var(--white-hint);margin-bottom:10px;line-height:1.6}
+  .recept-steps{list-style:none;counter-reset:steps}
+  .recept-steps li{counter-increment:steps;display:flex;gap:12px;font-size:13px;color:var(--white-muted);line-height:1.6;padding:7px 0;border-bottom:1px solid var(--border)}
+  .recept-steps li:last-child{border-bottom:none}
+  .recept-steps li::before{content:counter(steps);font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--gold);min-width:20px}
+
+  /* MODAL */
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:300;align-items:center;justify-content:center}
+  .modal-bg.open{display:flex}
+  .modal{background:var(--green);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:2rem;width:90vw;max-width:560px;max-height:88vh;overflow-y:auto;position:relative}
+  .modal h3{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--gold);letter-spacing:.06em;margin-bottom:1.25rem}
+  .modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--white-hint);font-size:22px;cursor:pointer;line-height:1}
+  .modal-close:hover{color:var(--white)}
+  .form-group{margin-bottom:1rem}
+  .form-group label{display:block;font-family:'DM Mono',monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+  .form-group input,.form-group select,.form-group textarea{width:100%;padding:8px 10px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--white);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .15s}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--gold)}
+  .form-group textarea{min-height:70px;resize:vertical}
+  .ing-header{display:grid;gap:6px;margin-bottom:5px}
+  .ing-header.section-header{grid-template-columns:1fr 100px 65px 28px 32px}
+  .ing-header.batch-header-row{grid-template-columns:1fr 80px 60px 28px}
+  .ing-header span{font-family:'DM Mono',monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.06em}
+  .ing-row{display:grid;gap:6px;margin-bottom:6px;align-items:center}
+  .ing-row.section-row{grid-template-columns:1fr 100px 65px 28px 32px}
+  .ing-row.batch-row{grid-template-columns:1fr 80px 60px 28px}
+  .ing-row input{padding:6px 8px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--white);font-family:'DM Sans',sans-serif;font-size:13px;width:100%;outline:none}
+  .ing-row input:focus{border-color:var(--gold)}
+  .ing-row .del-btn{background:none;border:1px solid var(--border);border-radius:var(--radius);color:var(--white-hint);cursor:pointer;font-size:16px;height:30px;display:flex;align-items:center;justify-content:center}
+  .ing-row .del-btn:hover{border-color:var(--red);color:var(--red)}
+  .ing-batch-cb{width:16px;height:16px;cursor:pointer;accent-color:var(--gold);margin:0 auto;display:block}
+  .modal-footer{display:flex;gap:10px;margin-top:1.25rem;justify-content:flex-end}
+  .btn-primary{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.06em;padding:9px 24px;background:var(--gold);color:var(--green-dark);border:none;border-radius:var(--radius);cursor:pointer;transition:opacity .15s}
+  .btn-primary:hover{opacity:.85}
+  .btn-secondary{padding:8px 16px;background:none;border:1px solid var(--border2);border-radius:var(--radius);color:var(--white-muted);font-size:14px;cursor:pointer;transition:border-color .15s}
+  .btn-secondary:hover{border-color:var(--gold);color:var(--gold)}
+  .add-ing-btn{padding:6px;background:none;border:1px dashed var(--border2);border-radius:var(--radius);color:var(--white-hint);font-size:12px;cursor:pointer;width:100%;margin-top:4px;transition:all .15s}
+  .add-ing-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+  /* TOAST */
+  #toast{position:fixed;bottom:24px;right:24px;background:var(--green-dark);border:1px solid var(--gold);border-radius:var(--radius);padding:10px 16px;color:var(--white);font-size:13px;z-index:400;opacity:0;transition:opacity .3s;pointer-events:none;font-family:'DM Mono',monospace}
+  #toast.show{opacity:1}
+
+  /* LOADING */
+  #loading{display:flex;align-items:center;justify-content:center;height:200px;color:var(--white-hint);font-size:14px;gap:10px;font-family:'DM Mono',monospace}
+  .spinner{width:20px;height:20px;border:2px solid var(--border2);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* SCROLLBAR */
+  #main::-webkit-scrollbar{width:6px}
+  #main::-webkit-scrollbar-track{background:var(--green-dark)}
+  #main::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:3px}
+  #sidebar::-webkit-scrollbar{width:4px}
+  #sidebar::-webkit-scrollbar-thumb{background:rgba(44,82,56,0.2)}
+
+  /* HAMBURGER SIDEBAR — mobile slides, desktop always visible */
+  @media(max-width:800px){
+    #sidebar{
+      position:fixed;top:0;left:0;bottom:0;z-index:100;
+      transform:translateX(-100%);transition:transform .28s ease;
+      padding-top:4rem;
+    }
+    #sidebar.open{transform:translateX(0)}
+    .sidebar-overlay.visible{display:block}
+    .layout{flex-direction:column}
+    #main{padding:1.25rem}
+    .cards-grid{grid-template-columns:1fr}
+    .batch-cards{grid-template-columns:1fr}
+    .acid-row{grid-template-columns:1fr 90px 55px}
+  }
+  @media(min-width:801px){
+    .burger-btn{display:none}
+    .sidebar-overlay{display:none!important}
+    .layout{flex-direction:row}
+    #sidebar{transform:none!important}
+  }
 </style>
 </head>
 <body>
-<div class="header" id="header">
-  <a href="#" onclick="goHome();return false;" style="display:flex;align-items:center;gap:1.25rem;text-decoration:none">
-    <img class="header-logo" src="https://static.wixstatic.com/media/89aa94_f1f2cde6e30e4bc18b1f88e5ded88f3e~mv2.png/v1/fill/w_600,h_240,al_c,q_85,usm_0.66_1.00_0.01/HF-087-500-Branding-Casa-Chow-LOGO-OP-GEEL.png" alt="Casa Chow" onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='block'">
-    <div id="logo-fallback" style="display:none;font-family:Bebas Neue,sans-serif;font-size:30px;letter-spacing:.08em;color:var(--green-dark)">Casa Chow</div>
-    <div class="header-text">
-      <div class="header-brand">Barmap</div>
-      <div class="header-sub">Recepten & Batch calculator</div>
-    </div>
-  </a>
-  <button class="burger-btn" id="burger" onclick="toggleSidebar()" aria-label="Menu">
+
+<header class="header">
+  <img class="header-logo" src="https://static.wixstatic.com/media/89aa94_f1f2cde6e30e4bc18b1f88e5ded88f3e~mv2.png/v1/fill/w_600,h_240,al_c,q_85,usm_0.66_1.00_0.01/HF-087-500-Branding-Casa-Chow-LOGO-OP-GEEL.png" alt="Casa Chow">
+  <div>
+    <div class="header-brand">Barmap</div>
+    <div class="header-sub">Casa Chow</div>
+  </div>
+  <button class="burger-btn" id="burger-btn" onclick="toggleSidebar()" aria-label="Menu">
     <span></span><span></span><span></span>
   </button>
-</div>
+</header>
+
 <div class="layout">
-  <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
-  <nav class="sidebar hidden" id="sidebar"></nav>
-  <main class="main" id="main"></main>
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+  <nav id="sidebar">
+    <div id="nav-list"></div>
+  </nav>
+
+  <main id="main">
+    <div id="content-area">
+      <div id="loading"><div class="spinner"></div> Laden...</div>
+    </div>
+  </main>
 </div>
 
-<!-- Edit FAB -->
-<button class="edit-fab" id="edit-fab" onclick="onFabClick()" title="Bewerken">
-  <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
-</button>
-
-<!-- Edit action bar -->
-<div class="edit-bar" id="edit-bar">
-  <span style="font-family:Bebas Neue,sans-serif;font-size:15px;color:var(--gold);letter-spacing:.06em">Bewerkmodus</span>
-  <button class="edit-btn" onclick="showAddModal()">+ Toevoegen</button>
-  <button class="edit-btn secondary" onclick="showImportModal()">Document importeren</button>
-  <button class="edit-btn danger" onclick="showSeasonModal()" title="Pas op: archiveert huidige batch">&#9888; Seizoen wisselen</button>
-  <span class="sync-indicator" id="sync-status"></span>
-</div>
-
-<!-- Password modal -->
-<div class="pwd-overlay" id="pwd-overlay" style="display:none">
-  <div class="pwd-box">
-    <div class="pwd-title">Bewerkmodus</div>
-    <input class="pwd-input" type="password" id="pwd-input" placeholder="Wachtwoord" onkeydown="if(event.key==='Enter')checkPwd()">
-    <div class="pwd-error" id="pwd-error">Wachtwoord onjuist</div>
-    <button class="btn-primary" onclick="checkPwd()">Inloggen</button>
-  </div>
-</div>
-
-<!-- Add/Edit modal -->
-<div class="modal-overlay" id="add-modal">
+<!-- MODAL -->
+<div class="modal-bg" id="modal-bg">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal('add-modal')">&times;</button>
-    <div class="modal-title" id="modal-title">Recept toevoegen</div>
-    <input type="hidden" id="edit-id">
+    <button class="modal-close" id="modal-close-btn">&#x2715;</button>
+    <h3 id="modal-title">Recept toevoegen</h3>
 
-    <div class="tab-pills" id="sectie-pills"></div>
-
-    <div class="form-field">
+    <div class="form-group">
       <label>Naam</label>
-      <input type="text" id="f-naam" placeholder="Naam van het recept">
+      <input type="text" id="f-naam" placeholder="Naam cocktail / recept">
+    </div>
+    <div class="form-group">
+      <label>Sectie</label>
+      <select id="f-sectie"></select>
+    </div>
+    <div class="form-group">
+      <label>Notitie / serveeradvies</label>
+      <input type="text" id="f-note" placeholder="Optioneel">
+    </div>
+    <div class="form-group">
+      <label>Type</label>
+      <select id="f-type" onchange="updateModalFields()">
+        <option value="section">Sectie cocktail (kaart)</option>
+        <option value="batch">Batch recept (ml-waarden)</option>
+        <option value="losse">Losse recept / siroop</option>
+      </select>
     </div>
 
-    <!-- Batch specific -->
-    <div id="batch-fields" style="display:none">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <div class="form-field">
-          <label>Basis (aantal glazen)</label>
-          <input type="number" id="f-base" value="10">
-        </div>
-        <div class="form-field">
-          <label>Vriezer?</label>
-          <select id="f-vriezer">
-            <option value="nee">Nee</option>
-            <option value="ja">Ja</option>
-          </select>
-        </div>
+    <!-- Sectie ingredienten -->
+    <div id="ing-section-wrap">
+      <label style="font-family:'DM Mono',monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:6px;">
+        Ingredienten <span style="color:var(--white-hint);font-weight:normal;text-transform:none;letter-spacing:0;">(Batch = checken voor batch calculator)</span>
+      </label>
+      <div class="ing-header section-header">
+        <span>Ingredient</span>
+        <span>Hoeveelheid</span>
+        <span>Eenheid</span>
+        <span></span>
+        <span style="text-align:center;">Batch</span>
       </div>
-      <div class="form-field">
-        <label>Notitie per glas</label>
-        <input type="text" id="f-note-batch" placeholder="Per glas: 90 ml batch + ...">
+      <div id="ing-section-rows"></div>
+      <button class="add-ing-btn" onclick="addIngRow('section')">+ Ingredient</button>
+    </div>
+
+    <!-- Batch ingredienten -->
+    <div id="ing-batch-wrap" style="display:none;">
+      <label style="font-family:'DM Mono',monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:6px;">Ingredienten (ml per glas basis)</label>
+      <div class="ing-header batch-header-row">
+        <span>Ingredient</span><span>ml/glas</span><span>Eenheid</span><span></span>
+      </div>
+      <div id="ing-batch-rows"></div>
+      <button class="add-ing-btn" onclick="addIngRow('batch')">+ Ingredient</button>
+      <div class="form-group" style="margin-top:14px;">
+        <label>Basis (glazen) voor berekening</label>
+        <input type="number" id="f-base" value="10" min="1">
       </div>
     </div>
 
-    <!-- Ingredients -->
-    <div id="ing-label" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
-      <span style="font-family:DM Mono,monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em">Ingrediënten</span>
-      <span id="ing-batch-hint" style="display:none;font-family:DM Mono,monospace;font-size:10px;color:var(--gold);letter-spacing:.04em" title="Vink aan welke ingrediënten in de batch calculator meegenomen worden">B = in batch</span>
-    </div>
-    <div id="ing-list"></div>
-    <button class="btn-add-ing" onclick="addIngRow()">+ Ingrediënt toevoegen</button>
-
-    <!-- Specials (batch only) -->
-    <div id="specials-section" style="display:none">
-      <div style="font-family:DM Mono,monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Specials / Garnering</div>
-      <div id="specials-list"></div>
-      <button class="btn-add-ing" onclick="addSpecialRow()">+ Special toevoegen</button>
+    <!-- Losse recept -->
+    <div id="ing-losse-wrap" style="display:none;">
+      <div class="form-group">
+        <label>Benodigdheden</label>
+        <textarea id="f-supplies" placeholder="Ingredienten en materialen..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Stappen (één per regel)</label>
+        <textarea id="f-steps" placeholder="Stap 1&#10;Stap 2&#10;..." style="min-height:120px;"></textarea>
+      </div>
     </div>
 
-    <!-- Syroop steps -->
-    <div id="steps-section" style="display:none">
-      <div style="font-family:DM Mono,monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Benodigdheden</div>
-      <div id="supplies-list"></div>
-      <button class="btn-add-ing" onclick="addSupplyRow()">+ Benodigdheid toevoegen</button>
-      <div style="font-family:DM Mono,monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Bereidingsstappen</div>
-      <div id="steps-list"></div>
-      <button class="btn-add-ing" onclick="addStepRow()">+ Stap toevoegen</button>
-    </div>
-
-    <!-- Note (non-batch) -->
-    <div class="form-field" id="note-field" style="display:none">
-      <label>Notitie / Garnering</label>
-      <input type="text" id="f-note" placeholder="Glaswerk, garnering, ...">
-    </div>
-
-
-    <div style="display:flex;margin-top:1rem">
-      <button class="btn-secondary" id="delete-btn" style="display:none" onclick="deleteRecept()">Verwijderen</button>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="modal-cancel-btn">Annuleren</button>
       <button class="btn-primary" onclick="saveRecept()">Opslaan</button>
     </div>
   </div>
 </div>
 
-<!-- Season switch modal -->
-<div class="modal-overlay" id="season-modal">
-  <div class="modal">
-    <button class="modal-close" onclick="closeModal('season-modal')">&times;</button>
-    <div class="modal-title" id="season-modal-title">Seizoen wisselen</div>
-    <div id="season-step-1">
-      <div style="background:rgba(255,80,80,0.1);border:1px solid rgba(255,80,80,0.3);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1.25rem">
-        <div style="font-family:Bebas Neue,sans-serif;font-size:16px;color:#f55;letter-spacing:.06em;margin-bottom:.5rem">&#9888; Let op — onomkeerbare actie</div>
-        <div style="font-size:13px;color:var(--white-muted);line-height:1.7">
-          Bij een seizoenswisseling worden <strong>alle huidige batch cocktails gearchiveerd</strong> als losse recepten. De batchlijst wordt daarna leeggemaakt voor de nieuwe kaart.<br><br>
-          Dit kan <strong>niet ongedaan</strong> worden gemaakt.
-        </div>
-      </div>
-      <div class="form-field">
-        <label>Naam nieuwe kaart</label>
-        <input type="text" id="f-season" placeholder="bijv. Winter 2026">
-      </div>
-      <div style="display:flex;gap:8px">
-        <button class="btn-secondary" onclick="closeModal('season-modal')">Annuleren</button>
-        <button class="btn-primary" style="background:#c84020" onclick="seasonStep2()">Doorgaan &rarr;</button>
-      </div>
-    </div>
-    <div id="season-step-2" style="display:none">
-      <div style="background:rgba(255,80,80,0.1);border:1px solid rgba(255,80,80,0.3);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1.25rem">
-        <div style="font-size:13px;color:var(--white-muted);line-height:1.7">
-          Typ <strong id="season-confirm-text" style="color:var(--gold)"></strong> om te bevestigen.
-        </div>
-      </div>
-      <div class="form-field">
-        <label>Bevestig door naam over te typen</label>
-        <input type="text" id="f-season-confirm" placeholder="" oninput="checkSeasonConfirm()">
-      </div>
-      <div style="display:flex;gap:8px">
-        <button class="btn-secondary" onclick="seasonBackStep1()">Terug</button>
-        <button class="btn-primary" id="season-confirm-btn" style="background:#c84020;opacity:.4;pointer-events:none" onclick="doSeasonSwitch()">Seizoen wisselen</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Import modal -->
-<div class="modal-overlay" id="import-modal">
-  <div class="modal">
-    <button class="modal-close" onclick="closeModal('import-modal')">&times;</button>
-    <div class="modal-title">Document importeren</div>
-    <p style="font-size:13px;color:var(--white-muted);margin-bottom:1rem;line-height:1.6">
-      Plak je recepttekst hieronder. Per recept: naam op een regel, ingrediënten als "- 50 ml vodka" of "50 ml vodka". Meerdere recepten onder elkaar.
-    </p>
-    <div class="tab-pills" id="import-sectie-pills"></div>
-    <textarea class="parse-area" id="import-text" placeholder="Plak hier je recepten..."></textarea>
-    <div id="import-preview" style="margin-top:1rem"></div>
-    <div style="display:flex;gap:8px;margin-top:1rem">
-      <button class="btn-secondary" onclick="parseImport()">Verwerken</button>
-      <button class="btn-primary" id="import-save-btn" style="display:none" onclick="saveImport()">Alles opslaan</button>
-    </div>
-  </div>
-</div>
+<div id="toast"></div>
 
 <script>
+// ========== CONFIG ==========
 const SUPABASE_URL = 'https://jncwhwimflkmsizacamt.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpuY3dod2ltZmxrbXNpemFjYW10Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0ODY4MjksImV4cCI6MjA5NjA2MjgyOX0.3g86D2_mXfnm8rDvl_d2l1w9RdkGTuoecslqYhSJAFY';
-const PASSWORD = 'Casachow123@';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImluY3dod2ltZmxrbXNpemFjYW10Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzM5MjI1NzUsImV4cCI6MjA0OTQ5ODU3NX0.f7OI2MEo9LjD3c3VBwQJNqH36RBPO55VwuKOAstMlFA';
+const LOCAL_KEY = 'casachow_v3';
 
-// ─── SUPABASE CLIENT ─────────────────────────────────────────────────────────
-const _sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-async function sbGet(table, filter=''){
-  try {
-    let q = _sb.from(table).select('*').order('volgorde').order('created_at');
-    // Parse simple filters like 'sectie=eq.batch'
-    if(filter){
-      const m = filter.match(/^(\w+)=eq\.(.+)$/);
-      if(m) q = q.eq(m[1], m[2]);
-    }
-    const {data, error} = await q;
-    if(error){ console.error('SB get error', error); return null; }
-    return data;
-  } catch(e){ console.error('SB get exception', e); return null; }
-}
-
-async function sbInsert(table, data){
-  try {
-    const {data:res, error} = await _sb.from(table).insert(data).select();
-    if(error){ console.error('SB insert error', error); return null; }
-    return res;
-  } catch(e){ console.error('SB insert exception', e); return null; }
-}
-
-async function sbUpdate(table, id, data){
-  try {
-    const {data:res, error} = await _sb.from(table).update(data).eq('id', id).select();
-    if(error){ console.error('SB update error', error); return null; }
-    return res;
-  } catch(e){ console.error('SB update exception', e); return null; }
-}
-
-async function sbDelete(table, id){
-  try {
-    const {error} = await _sb.from(table).delete().eq('id', id);
-    if(error){ console.error('SB delete error', error); return null; }
-    return true;
-  } catch(e){ console.error('SB delete exception', e); return null; }
-}
-
-// ─── LOCAL DATA (fallback + seed) ──────────────────────────────────────────
-
-// ─── DATA ───────────────────────────────────────────────────────────────────
-
-const batchCocktails=[
-  {id:"rabarber",name:"Rabarbarra Streissand",tags:[],base:10,note:"Per glas: 95 ml batch + 10 ml citroen + foamee.",ingredients:[{name:"Vodka",ml:500},{name:"Rabarber aardbei cordial",ml:450}],specials:["Snuf zout","10 ml citroen + foamee per glas"]},
-  {id:"lychee",name:"Lychee negroni",tags:["vriezer"],base:10,note:"Voeg kittelbloemen toe aan grote weckpot. Roer door en laat 60 min trekken of tot inhoud paars is (donkerder dan je denkt). Filter bloemen eruit, dan batchen.",ingredients:[{name:"Bombay gin",ml:300},{name:"Lychee likeur",ml:225},{name:"St. Germain",ml:225},{name:"Martini bianco",ml:150},{name:"Suiker siroop",ml:50},{name:"Water",ml:75}],specials:["Snuf zout","Kittelbloemen (15-20 per 10 glazen)"]},
-  {id:"thaibasil",name:"Thai basil smash",tags:[],base:10,note:"Per glas: 75 ml batch + 30 ml limoen + 2 gescheurde blaadjes Thai basil.",ingredients:[{name:"Thai basil infused Hendricks",ml:500},{name:"St. Germain",ml:150},{name:"Suikerwater",ml:100}],specials:["Snuf zout","30 ml limoen + 2 blaadjes per glas"]},
-  {id:"applepear",name:"Apple pear fizz",tags:[],base:10,note:"Per glas: 85 ml batch + 15 ml citroen + bruiswater.",ingredients:[{name:"Busnel Calvados",ml:450},{name:"St. Germain",ml:250},{name:"Peersiroop",ml:250}],specials:["Snuf zout","15 ml citroen + bruiswater per glas"]},
-  {id:"sultans",name:"Sultans of swing",tags:["vriezer"],base:10,note:"Per glas: 90 ml batch + Maraschino kers.",ingredients:[{name:"Reposado tequila",ml:400},{name:"PX Sherry",ml:350},{name:"Water",ml:75},{name:"Suiker siroop",ml:50}],specials:["5 dashes Angostura bitters (per 10 glazen)","Snuf zout","Maraschino kers per glas"]},
-  {id:"coco",name:"Coco jambo",tags:[],base:10,note:"Per glas: 80 ml batch + 30 ml limoen.",ingredients:[{name:"Malibu",ml:500},{name:"Perziklikeur",ml:200},{name:"Suikersiroop",ml:100}],specials:["Snuf zout","30 ml limoen per glas"]},
-  
-  {id:"pornstar",name:"Pornstar martini",tags:[],permanent:true,base:10,note:"Per glas: foamee toevoegen.",ingredients:[{name:"Passievruchtpuree",ml:600},{name:"Vodka",ml:500},{name:"Licor 43",ml:200},{name:"Suikersiroop",ml:100},{name:"Vanillesiroop",ml:200}],specials:["Foamee"]}
+// Sidebar volgorde — exact zoals gevraagd
+const SECTION_ORDER = [
+  { id:'batch',      label:'Batch Winter 2026',  type:'batch',   group:'Batch' },
+  { id:'acid',       label:'Acid calculator',    type:'acid',    group:'Tools' },
+  { id:'winter2026', label:'Winter 2026',         type:'section', group:'Seizoenen' },
+  { id:'zomer2026',  label:'Zomer 2026',          type:'section', group:'Seizoenen' },
+  { id:'winter2025', label:'Winter 2025',         type:'section', group:'Seizoenen' },
+  { id:'zomer2025',  label:'Zomer 2025',          type:'section', group:'Seizoenen' },
+  { id:'winter2024', label:'Winter 2024',         type:'section', group:'Seizoenen' },
+  { id:'zomer2024',  label:'Zomer 2024',          type:'section', group:'Seizoenen' },
+  { id:'classics',   label:'Classics & Losse',    type:'section', group:'Overig' },
+  { id:'slush',      label:'Slush',               type:'losse',   group:'Overig' },
+  { id:'nul',        label:'0.0',                 type:'section', group:'Overig' },
+  { id:'siropen',    label:'Siropen & Infusies',  type:'losse',   group:'Overig' },
 ];
 
-const juices=[
-  {id:"limoen",name:"Limoen acid",citricFactor:0.66,malicFactor:0.33,waterFactor:16.66,
-   note:"Bestellen: brouwland.com - Appelzuur (malic acid). Vacuumeer per 700 ml in de vriezer en sticker!",
-   steps:["Schil limoenen met een dunschiller, zo min mogelijk wit (pith/merg).","Doe de schillen in een Chinees bakje (grote batch? Gebruik een schoenendoos).","Weeg de schillen nauwkeurig af op de espresso weegschaal.","Voeg het citroenzuur en appelzuur toe aan de schillen in het bakje.","Zet een timer op 1 uur 45 min (max 2 uur). Schud regelmatig - de zuren trekken vocht uit de schillen (oleo citrate).","Pers de geschilde limoenen en bewaar het sap.","Zet 500 ml van het totale water apart, bewaar de rest.","Blend de blender schoon met kraanwater en gooi weg. Gebruik NIET de gereserveerde 500 ml.","Doe schillen + zuren in de blender. Was het bakje schoon met een deel van de 500 ml en voeg ook de overige 500 ml toe.","Blend ca. 10 seconden zodat schillen in kleine stukken zijn - niet te lang, anders te fijn om te zeven.","Leg grote zeef op de maatbeker. Schenk het geblende mengsel door de zeef bij het overige water.","Gebruik het limoensap om de blender schoon te maken, schenk ook dit door de zeef.","Gebruik een finestrainer van de bar om de limoen acid nog eens over te schenken - haalt laatste pulp eruit.","Vacuumeer per 700 ml, vries in en sticker!"]},
-  {id:"citroen",name:"Citroen acid",citricFactor:1.0,malicFactor:0,waterFactor:16.66,
-   note:"Bestellen: naturalspices.nl - Citroenzuur E330. Vacuumeer per 700 ml in de vriezer en sticker!",
-   steps:["Schil citroenen met een dunschiller, zo min mogelijk wit (pith/merg).","Doe de schillen in een Chinees bakje (grote batch? Gebruik een schoenendoos).","Weeg de schillen nauwkeurig af op de espresso weegschaal.","Voeg het citroenzuur toe aan de schillen in het bakje.","Zet een timer op 1 uur 45 min (max 2 uur). Schud regelmatig - de zuren trekken vocht uit de schillen (oleo citrate).","Pers de geschilde citroenen en bewaar het sap.","Zet 500 ml van het totale water apart, bewaar de rest.","Blend de blender schoon met kraanwater en gooi weg. Gebruik NIET de gereserveerde 500 ml.","Doe schillen + zuren in de blender. Was het bakje schoon met een deel van de 500 ml en voeg ook de overige 500 ml toe.","Blend ca. 10 seconden zodat schillen in kleine stukken zijn - niet te lang, anders te fijn om te zeven.","Leg grote zeef op de maatbeker. Schenk het geblende mengsel door de zeef bij het overige water.","Gebruik het citroensap om de blender schoon te maken, schenk ook dit door de zeef.","Gebruik een finestrainer van de bar om de citroen acid nog eens over te schenken - haalt laatste pulp eruit.","Vacuumeer per 700 ml, vries in en sticker!"]}
-];
+// Pornstar martini — ALTIJD aanwezig in batch
+const PORNSTAR_PERMANENT = {
+  id: 'pornstar_permanent',
+  permanent: true,
+  name: 'Pornstar martini',
+  note: 'Per glas: foamee toevoegen.',
+  base: 10,
+  ingredients: [
+    { name:'Passievruchtpuree', ml:60 },
+    { name:'Vodka',             ml:50 },
+    { name:'Licor 43',          ml:20 },
+    { name:'Suikersiroop',      ml:10 },
+    { name:'Vanillesiroop',     ml:20 },
+  ]
+};
 
-// Sections: each has a label shown in sidebar, and a list of cocktails
-const sections = [
-  {
-    id:"extra",
-    label:"Classics & Losse cocktails",
-    cocktails:[
-      {name:"Margarita",ingredients:[{name:"Tequila blanco",amt:"50 ml"},{name:"Triple sec / Cointreau",amt:"20 ml"},{name:"Limoensap",amt:"30 ml"}],note:"Glaswerk: tumbler met ijs. Optioneel zoutrand. Garnering: limoen"},
-      {name:"Old fashioned",ingredients:[{name:"Bourbon",amt:"60 ml"},{name:"Suikersiroop",amt:"10 ml"},{name:"Angostura bitters",amt:"2 dashes"}],note:"Glaswerk: tumbler met ijs. Stirren. Garnering: sinaasappelschil"},
-      {name:"Daiquiri",ingredients:[{name:"Witte rum",amt:"60 ml"},{name:"Limoensap",amt:"30 ml"},{name:"Suikersiroop",amt:"25 ml"}],note:"Glaswerk: coupe / Nick & Nora (zonder ijs). Shaken. Garnering: gedroogde limoen"},
-      {name:"Negroni",ingredients:[{name:"Gin",amt:"30 ml"},{name:"Campari",amt:"30 ml"},{name:"Zoete vermut (Martini rosso)",amt:"30 ml"}],note:"Glaswerk: tumbler met ijs. Stirren. Garnering: sinaasappelschil"},
-      {name:"Martini",ingredients:[{name:"Gin of vodka",amt:"60 ml"},{name:"Droge vermut (Martini bianco)",amt:"25 ml"},{name:"Lemon bitters",amt:"2 dashes"}],note:"Glaswerk: martiniglas (zonder ijs). Stirren optioneel shaken. Garnering: citroenschil"},
-      {name:"Dark n Stormy",ingredients:[{name:"Limoensap",amt:"25 ml"},{name:"Gingerbeer",amt:"tot 5/6"},{name:"Donkere rum",amt:"50 ml (drijven)"}],note:"Glaswerk: longdrink met ijs. In het glas bouwen. Garnering: limoen en munt"},
-      {name:"Mojito",ingredients:[{name:"Witte rum",amt:"50 ml"},{name:"Limoen",amt:"3 partjes"},{name:"Munt",amt:"4-5 blaadjes"},{name:"Suikerwater",amt:"10 ml"},{name:"Bruiswater",amt:"aftoppen"}],note:"Glaswerk: Bacardi glas met crushed ijs. Aanstampen. Garnering: munt en limoen"},
-      {name:"Cactus",ingredients:[{name:"Tequila",amt:"60 ml"},{name:"Limoen",amt:"30 ml"},{name:"Cactusvijg siroop",amt:"30 ml"},{name:"Agave siroop",amt:"10 ml"},{name:"Saline",amt:"4 druppels"}]},
-      {name:"Spicy mango paloma",ingredients:[{name:"Reposado tequila",amt:"50 ml"},{name:"Limoen",amt:"15 ml"},{name:"Spicy mango siroop",amt:"15 ml"},{name:"Smoked saline",amt:"4 druppels"},{name:"Grapefruitsoda",amt:"aftoppen"}],note:"Garnering: grapefruit"},
-      {name:"Pearnicillin",ingredients:[{name:"Blended whisky",amt:"55 ml"},{name:"Peersiroop",amt:"20 ml"},{name:"Citroengrassiroop",amt:"10 ml"},{name:"Citroen",amt:"22,5 ml"},{name:"Laphroaig float",amt:"10-15 ml"}]},
-      {name:"Paloma old fashioned",ingredients:[{name:"Tequila blanco",amt:"60 ml"},{name:"Grapefruitsiroop",amt:"10 ml"},{name:"Grapefruit bitters",amt:"2 dashes"},{name:"Lemon bitters",amt:"1 dash"}]}
-    ,
-      {name:"Spicy mango daiquiri",ingredients:[{name:"Bacardi Ocho",amt:"50 ml"},{name:"Ancho Reyes",amt:"10 ml"},{name:"Spicy mango siroop",amt:"25 ml"},{name:"Limoen",amt:"30 ml"},{name:"Chili tincture",amt:"5 druppels"},{name:"Saline",amt:"2 druppels"}],note:"Chili suiker rand"},
-      {name:"Pandan daiquiri",ingredients:[{name:"Bacardi Carta Blanca",amt:"60 ml"},{name:"Pandan siroop",amt:"30 ml"},{name:"Limoen",amt:"20 ml"},{name:"Saline",amt:"2 druppels"}],note:"Pandan blad op knijpertje"},
-      {name:"Dark n Daiquiri",ingredients:[{name:"Bacardi Quattro",amt:"60 ml"},{name:"Limoen",amt:"25 ml"},{name:"Gember siroop",amt:"25 ml"},{name:"Chili tincture",amt:"4 druppels"},{name:"Saline",amt:"2 druppels"},{name:"Foamee",amt:"2 druppels"},{name:"Angostura",amt:"3 dashes"}]}
-    ]
-  },
-  {
-    id:"slush",
-    label:"Slush recepten",
-    cocktails:[
-      {name:"Paloma slush",note:"Per 8 liter",ingredients:[{name:"Tequila blanco",amt:"2,4 L"},{name:"Grapefruit sap",amt:"3 L"},{name:"Limoensap",amt:"300 ml"},{name:"Agavesiroop",amt:"650 ml"},{name:"Water",amt:"1.500 ml"},{name:"Zout",amt:"paar snufjes"}]},
-      {name:"Aperol spritz slush",note:"Per batch",ingredients:[{name:"Aperol",amt:"1.500 ml"},{name:"Cava",amt:"1.500 ml"},{name:"Citroen acid",amt:"350 ml"},{name:"Citric acid",amt:"6 g"},{name:"Suikerwater",amt:"500 ml"},{name:"Koud water",amt:"1.100-1.200 ml"},{name:"Zout",amt:"1-2 g"}]},
-      {name:"Strawberry daiquiri slush",note:"Per batch",ingredients:[{name:"Bacardi",amt:"750 ml"},{name:"Aardbeipuree",amt:"1 L"},{name:"Limoensap",amt:"250 ml"},{name:"Suikersiroop",amt:"500 ml"},{name:"Water",amt:"2.500 ml"}]}
-    ]
-  },
-  {
-    id:"nul",
-    label:"0.0 Cocktails",
-    cocktails:[
-      {name:"Berry bueno 0.0",ingredients:[{name:"Fluere agave 0.0",amt:"30 ml"},{name:"Limoen",amt:"15 ml"},{name:"Cassissiroop",amt:"15 ml"},{name:"Grapefruitsoda",amt:"aftoppen"}]},
-      {name:"Amaratti sour 0.5",ingredients:[{name:"Amaratti 0.5",amt:"70 ml"},{name:"Citroen",amt:"30 ml"},{name:"Gembersiroop",amt:"15 ml"},{name:"Foamee",amt:""},{name:"Angostura bitters",amt:""}]}
-    ]
-  },
-  {
-    id:"zomer2026",
-    label:"Zomer 2026",
-    cocktails:[
-      {name:"Rabarbarra Streissand",ingredients:[{name:"Vodka",amt:"50 ml"},{name:"Passievrucht siroop",supplies:"200 ml suikersiroop, 50 ml passievruchtpuree",steps:["Voeg de passievruchtpuree toe aan de suikersiroop.","Roer goed door tot volledig gemengd.","Vacuumeer en sticker. Bewaar in de koeling of vriezer."]},
-  {name:"Rabarber aardbei cordial",amt:"40 ml"},{name:"Limoen",amt:"15 ml"},{name:"Saline",amt:""},{name:"Foamee",amt:""}]},
-      {name:"Lychee negroni",ingredients:[{name:"Gin",amt:"30 ml"},{name:"Lychee likeur",amt:"22,5 ml"},{name:"St. Germain",amt:"22,5 ml"},{name:"Droge vermout",amt:"15 ml"},{name:"Saline",amt:""}]},
-      {name:"Thai basil smash",ingredients:[{name:"Thai basil infused Hendricks",amt:"50 ml"},{name:"St. Germain",amt:"15 ml"},{name:"Suikerwater",amt:"10 ml"},{name:"Limoen",amt:"30 ml"},{name:"Saline",amt:""}]},
-      {name:"Apple pear fizz",ingredients:[{name:"Calvados",amt:"45 ml"},{name:"St. Germain",amt:"25 ml"},{name:"Peersiroop",amt:"25 ml"},{name:"Citroen",amt:"15 ml"},{name:"Bruiswater",amt:"aftoppen"}]},
-      {name:"Sultans of swing",ingredients:[{name:"Reposado tequila",amt:"40 ml"},{name:"PX Sherry",amt:"35 ml"},{name:"Angostura bitters",amt:"1 dash"},{name:"Suikerwater",amt:"5 ml"},{name:"Saline",amt:""}]},
-      {name:"Coco jambo",ingredients:[{name:"Malibu",amt:"50 ml"},{name:"Perziklikeur",amt:"20 ml"},{name:"Suikersiroop",amt:"10 ml"},{name:"Limoen",amt:"30 ml"},{name:"Saline",amt:""}]}
-    ]
-  },
-  {
-    id:"winter2025",
-    label:"Winter 2025",
-    cocktails:[
-      {name:"Matcha-tini",ingredients:[{name:"Vodka of Pisco",amt:"50 ml"},{name:"Limoen",amt:"10 ml"},{name:"Orgeat",amt:"7,5 ml"},{name:"Matcha siroop",amt:"40 ml"},{name:"Saline",amt:"3 druppels"},{name:"Foamee",amt:""}]},
-      {name:"Dutch breakfast",ingredients:[{name:"Bacon fat washed korenwijn",amt:"60 ml"},{name:"Maple siroop",amt:"7,5 ml"},{name:"Chocolade bitters",amt:"2 dashes"},{name:"Smoked saline",amt:"6 druppels"}]},
-      {name:"Berry bueno",ingredients:[{name:"Reposado tequila",amt:"45 ml"},{name:"Creme de Cassis",amt:"10 ml"},{name:"Limoensap",amt:"10 ml"},{name:"Grapefruit soda",amt:"150 ml"},{name:"Saline",amt:"4 druppels"}]},
-      {name:"Pearfect winter",ingredients:[{name:"Witte rum",amt:"30 ml"},{name:"Spiced rum",amt:"20 ml"},{name:"Limoensap",amt:"15 ml"},{name:"Stoofpeersiroop",amt:"30 ml"},{name:"Saline",amt:"2 druppels"}]},
-      {name:"Al pastor",ingredients:[{name:"Tequila blanco",amt:"45 ml"},{name:"Mezcal",amt:"10 ml"},{name:"Limoen",amt:"15 ml"},{name:"Ananassap",amt:"15 ml"},{name:"Al pastor siroop",amt:"30 ml"},{name:"Saline",amt:"3 druppels"}]},
-      {name:"Pistachio dream",ingredients:[{name:"Vodka",amt:"30 ml"},{name:"Pistache likeur",amt:"25 ml"},{name:"Tia Maria",amt:"10 ml"},{name:"Karamelsiroop",amt:"7,5 ml"}],note:"Aftoppen met gezoete slagroom"}
-    ]
-  },
-  {
-    id:"zomer2025",
-    label:"Zomer 2025",
-    cocktails:[
-      {name:"Sumo",ingredients:[{name:"Sake",amt:"70 ml"},{name:"Abrikozen likeur",amt:"30 ml"},{name:"Citroen",amt:"15 ml"}]},
-      {name:"Aperoni",ingredients:[{name:"Gin",amt:"35 ml"},{name:"Aperol",amt:"30 ml"},{name:"Citroen",amt:"20 ml"},{name:"Suikersiroop",amt:"15 ml"},{name:"Oranjebloesem",amt:"2 druppels"}]},
-      {name:"Sam's cassis",ingredients:[{name:"Jonge jenever",amt:"50 ml"},{name:"Citroen",amt:"25 ml"},{name:"Suikersiroop",amt:"15 ml"},{name:"Bruiswater",amt:""},{name:"Creme de cassis",amt:"25 ml"}]},
-      {name:"Tiki old fashioned",ingredients:[{name:"Dark rum",amt:"55 ml"},{name:"Velvet Falernum",amt:"5 ml"},{name:"Ananas oleo saccharum",amt:"15 ml"},{name:"Angostura bitters",amt:"2 dashes"},{name:"Lemon bitters",amt:"1 dash"}]},
-      {name:"Green tea time",ingredients:[{name:"Groene thee infused vodka",amt:"45 ml"},{name:"St. Germain",amt:"15 ml"},{name:"Citroengras siroop",amt:"40 ml"},{name:"Limoen",amt:"25 ml"}]},
-      {name:"Apple pear fizz",ingredients:[{name:"Calvados",amt:"45 ml"},{name:"St. Germain",amt:"25 ml"},{name:"Peersiroop",amt:"25 ml"},{name:"Citroen",amt:"15 ml"},{name:"Bruiswater",amt:""}]},
-      {name:"Lychee sour",ingredients:[{name:"Roze peper infused gin",amt:"50 ml"},{name:"Lychee likeur",amt:"20 ml"},{name:"Citroen",amt:"20 ml"},{name:"Suikersiroop",amt:"10 ml"},{name:"Rozebloesem",amt:"4 druppels"},{name:"Foamee",amt:""}]}
-    ]
-  },
-  {
-    id:"winter2024",
-    label:"Winter 2024",
-    cocktails:[
-      {name:"Cherry daiquiri",ingredients:[{name:"Witte rum",amt:"60 ml"},{name:"Kersensiroop (Luxardo)",amt:"30 ml"},{name:"Limoen",amt:"25 ml"},{name:"Foamee",amt:""}]},
-      {name:"Chai tai",ingredients:[{name:"Witte rum",amt:"40 ml"},{name:"Chai siroop",amt:"30 ml"},{name:"Grand Marnier",amt:"25 ml"},{name:"Spiced rum",amt:"20 ml"},{name:"Citroen",amt:"25 ml"}]},
-      {name:"New Mexico",ingredients:[{name:"Bourbon",amt:"45 ml"},{name:"Mezcal",amt:"15 ml"},{name:"Suikersiroop",amt:"10 ml"},{name:"Grapefruit bitters",amt:"3 dashes"}]},
-      {name:"Tarte Tatin",ingredients:[{name:"Vodka",amt:"40 ml"},{name:"Licor 43",amt:"20 ml"},{name:"Karamel siroop",amt:"20 ml"},{name:"Kaneel siroop",amt:"10 ml"},{name:"Appelsap",amt:"50 ml"},{name:"Foamee",amt:""}]},
-      {name:"Salsa verde",ingredients:[{name:"Jalapeno infused tequila",amt:"40 ml"},{name:"Triple sec",amt:"20 ml"},{name:"Limoen",amt:"25 ml"},{name:"Suiker",amt:"20 ml"}],note:"Zero waste. Garnering: gedroogd jalapeno chipje"}
-    ]
-  },
-  {
-    id:"zomer2024",
-    label:"Zomer 2024",
-    cocktails:[
-      {name:"Citroen meringue",ingredients:[{name:"Limoncello",amt:"45 ml"},{name:"Frangelico",amt:"25 ml"},{name:"Citroensiroop",amt:"10 ml"},{name:"Citroen",amt:"30 ml"},{name:"Foamee",amt:""}]}
-    ]
-  }
-];
-
-
-const syropen = [
-  {name:"Rabarber aardbei cordial",supplies:"1 kg rabarber, 200 g aardbei, 300 ml water, sap en rasp van 2 citroenen, 600 g suiker, 80 g munt, 4 g citric acid, 3 g malic acid, grote pan, vergiet, passeerdoek",steps:["Voeg de rabarber, aardbei, water en de rasp van de citroen toe aan een grote pan.","Laat op laag vuur zachtjes pruttelen zonder dat het aan de kook raakt (30-45 min), totdat je alle vruchten makkelijk met een lepel kan stampen.","Haal de pan van het vuur en voeg de suiker, munt, citroensap, citric acid en malic acid toe.","Roer tot alles is opgenomen.","Giet door een vergiet met een passeerdoek en laat langzaam filteren.","Vacuumeer per 400 ml. Vergeet niet te stickeren."]},
-  {name:"Thai basil infused Hendricks",supplies:"1000 ml Hendricks, 10 takjes Thai basil, blender, weckpot, fijne zeef, gestickerde flessen",steps:["Breng water aan de kook en blancheer de Thai basil 10-15 seconden.","Leg de basilicum onmiddellijk in ijswater. Knijp goed uit.","Voeg de gin en blaadjes toe aan de blender en blend 10 seconden op gemiddelde stand — zorg dat de blaadjes niet te klein worden zodat ze nog uitgefilterd kunnen worden.","Voeg het mengsel toe aan een weckpot en laat 1,5 tot 2 uur trekken.","Giet door een fijne zeef terug in de gestickerde flessen."]},
-  {name:"Peersiroop",supplies:"4 peren, 500 ml water, 400 g suiker, weegschaal, maatbeker",steps:["Snijd de peren in kleine stukjes.","Voeg peren, water en suiker samen in een pannetje.","Verwarm op laag vuur tot de suiker volledig is opgelost en de siroop de smaak van de peer heeft opgenomen.","Finestrain in een maatbeker.","Vacuumeer per 500 ml. Vergeet niet te stickeren."]},
-  {name:"Passievrucht siroop",supplies:"200 ml suikersiroop, 50 ml passievruchtpuree",steps:["Voeg de passievruchtpuree toe aan de suikersiroop.","Roer goed door tot volledig gemengd.","Vacuumeer en sticker. Bewaar in de koeling of vriezer."]},
-  {name:"Suikersiroop",supplies:"Kristalsuiker, water",steps:["Weeg gelijke delen kristalsuiker en water af.","Voeg beide toe aan een pan op de inductieplaat en roer continu zodat de suiker niet aan de pan kookt.","Wanneer de suiker volledig is opgelost haal je de pan van het vuur en laat je het afkoelen.","Vacuumeer per 700 ml. Vergeet niet te stickeren."]},
-  {name:"Citroensiroop",supplies:"6 citroenen, suikersiroop, rasp, blender, finestrainer, maatbeker",steps:["Rasp de schil van 6 citroenen en blend dit samen met 700 ml suikersiroop.","Zeef dit via een finestrainer.","Vacuumeer per 200 ml. Vergeet niet te stickeren.","Bewaar in de koeling."]},
-  {name:"Honing siroop",supplies:"Honing, water, kom, inductieplaat, pan, weegschaal, barspoon",steps:["Weeg de gewenste hoeveelheid honing af.","Bereken water: gewicht honing x 0,64.","Breng het water aan de kook en voeg het bij de honing. Roer tot volledig opgelost.","Laat afkoelen en vacuumeer per 700 ml. Vergeet niet te stickeren.","Bewaar in de koeling (3-4 weken) of vriezer (oneindig)."]},
-  {name:"Gember siroop",supplies:"250 g gember, 230 g water, 345 g suiker, pan, mes, weegschaal, barspoon, jar",steps:["Was de gember en snijd in dunne plakjes.","Los de suiker en het water in de pan op laag vuur — niet laten koken!","Voeg de gember toe zodra de suiker is opgelost. Laat 5 minuten sudderen (niet koken).","Haal van het vuur en laat 1 uur staan om af te koelen.","Verplaats de gembersiroop naar een jar en laat 24 uur in de koeling staan.","Finestrain de volgende dag en vacuumeer per 700 ml. Vergeet niet te stickeren.","Bewaar in de koeling (3-4 weken) of vriezer (oneindig)."]},
-  {name:"Kaneel siroop",supplies:"3 kaneelstokken, honing siroop, kom, inductieplaat, pan, fine strainer, barspoon, metalen plaat, gasbrander",steps:["Toast 3 kaneelstokken op een metalen plaat met de gasbrander, beide kanten. Verbrand ze niet — stop wanneer ze goed beginnen te ruiken.","Voeg de kaneelstokken in een pan met 250 ml suikersiroop. Verwarm, laat sudderen, niet koken.","Haal van het vuur en voeg kaneel eraan toe. Laat afkoelen.","Vacuumeer inclusief kaneelstokjes in een grote vacuumzak. Laat overnight staan.","Finestrain de volgende dag en vacuumeer per 700 ml. Vergeet niet te stickeren.","Bewaar in de koeling (3-4 weken) of vriezer (oneindig)."]},
-  {name:"Chai siroop",supplies:"Kristalsuiker, water, chai poeder, inductieplaat, pan, maatbeker, spatel, finestrainer",steps:["Breng 500 ml water aan de kook.","Voeg 3,5 el chai poeder toe. Laat 5-10 minuten intrekken.","Zeef de chai via een finestrainer.","Voeg 400 g suiker toe en blijf roeren tot volledig opgelost.","Laat afkoelen en vacuumeer per 700 ml. Vergeet niet te stickeren!"]},
-  {name:"Citroengrassiroop",supplies:"400 ml water, 500 g suiker, 7 citroengras stengels, kaffir limoenblad, maatbeker, weegschaal",steps:["Kneus en snijd de citroengras in stukjes van 2-3 cm.","Voeg citroengras, suiker, water en een limoenblad samen in een pannetje.","Verhit op laag vuur tot alle suiker is opgelost en de siroop een lichte kleur heeft.","Laat afkoelen en finestrain in een maatbeker.","Vacuumeer per 400 ml. Vergeet niet te stickeren."]},
-  {name:"Groene thee vodka",supplies:"700 ml vodka, 4 schepjes groene thee, weckpot",steps:["Vul een grote weckpot met 700 ml vodka.","Voeg 4 schepjes groene thee toe en laat 24 uur staan.","Strain terug in een vodka fles en plak een labelsticker erop."]},
-  {name:"Roze peper gin",supplies:"1 L gin, halve bus roze peperkorrels, weckpot, zeef",steps:["Stop de halve bus roze peperkorrels in een metalen zeef en filter de schilletjes van de korrels met een pollepel.","Voeg de korrels (schillen) toe aan een weckpot met 1 liter gin.","Laat minimaal 24 uur staan, maximaal 48 uur.","Finestrain de schilletjes eruit en voeg het terug aan de fles.","Sticker de fles en zet hem terug op de plank."]},
-  {name:"Groene thee vodka",supplies:"700 ml vodka, 4 schepjes groene thee, weckpot",steps:["Vul een grote weckpot met 700 ml vodka.","Voeg 4 schepjes groene thee toe en laat 24 uur staan.","Strain terug in een vodka fles en plak een labelsticker erop."]},
-  {name:"Ananas siroop / oleo saccharum",supplies:"Ananas, rietsuiker, kristalsuiker, water, weegschaal, maatbeker, schoenendoos, droogoven",steps:["Snijd de schil van de ananas met een beetje vruchtvlees. Snijd ook de kern eruit.","Voeg schillen en kern toe aan een schoenendoos op een weegschaal.","Lees het gewicht af en vermenigvuldig met 1,25. Zoveel suiker moet er toegevoegd worden (50/50 kristal- en rietsuiker).","Schud voorzichtig zodat de ananas volledig bedekt is met suiker. Dek af.","Sticker de doos met datum, tijd en het gewicht van de suiker. Laat 24 uur staan.","Snijd ondertussen de overige ananas in dunne plakken en droog op 55°C voor 8 uur in de droogoven.","Na 36 uur: haal schillen eruit en weeg de doos. Trek het dooosgewicht (215 g) en de suiker af = gewicht ananasvocht.","Voeg ananasvocht en water (helft van suikergewicht) samen met suikermengsel toe aan een pan op laag vuur. Roer tot opgelost.","Finestrain en vacuumeer per 300 ml. Vergeet niet te stickeren."]},
-  {name:"Earl grey thee siroop",supplies:"2200 g heet water, 53 g earl grey thee, suiker, grote maatbeker, zeef",steps:["Doe 2200 g heet water in een grote maatbeker. Voeg 53 g earl grey thee bij.","Laat 13 minuten staan. Zeef alle thee eruit.","Weeg hoeveel gram thee-water je over hebt. Verdubbel dat gewicht aan suiker en voeg toe.","Roer tot de suiker volledig is opgelost. Laat afkoelen.","Vacuumeer per 200 ml. Vergeet niet te stickeren.","Bewaar in de koeling (3-4 weken) of vriezer (oneindig)."]},
-  {name:"Espresso komijn siroop",supplies:"300 g verse espresso pucks, 300 g suikerriet, 300 g koffie, 8 g komijn, grote metalen kom, barspoon, weegschaal, pour-over",steps:["Zet dubbele espresso en bewaar de pucks. Weeg 300 g espresso pucks af.","Voeg bij de pucks: 300 g suikerriet en 8 g komijn. Tijdig doorroeren met een barspoon tot siroopachtig. Dek af en laat 24 uur staan.","Na 24 uur voeg je 300 g koffie toe en roer goed door. Schenk alles in de pour-over en laat uitdruppelen.","Schenk nog eens over in een schone pour-over als er nog espresso korrels inzitten.","Vacuumeer per 100 ml in de vriezer. Vergeet niet te stickeren."]},
-  {name:"Pumpkin spiked siroop",supplies:"200 g pompoen, 200 g suikerriet, 4 g pumpkin spices, 100 g pompoensap, 100 g vodka, weegschaal, grote metalen kom, spatel",steps:["Snij de pompoen in stukjes en doe 200 g in een ruime metalen kom.","Voeg 200 g suikerriet en 4 g pumpkin spices toe. Roer goed door elkaar. Laat 24 uur afgedekt staan.","Na 24 uur voeg je zowel het pompoensap als de vodka toe. Roer tot suikers opgelost zijn.","Strain en vacuumeer per 500 ml. Vergeet niet te stickeren. Leg fifo in de (kleine) vriezer.","Receptuur is makkelijk te verdubbelen."]},
-  {name:"Pandan siroop",supplies:"500 ml suikersiroop, 150 g verse pandan, schoenendoos, grote pan, blender, passeerdoek, weegschaal, maatbeker",steps:["Weeg 150 g verse pandan af per 500 ml suikersiroop. Was de pandan.","Knip de pandan in kleinere stukken en doe de siroop inclusief blaadjes in een grote vacuumzak. Leg in koelkast voor 48 uur.","Na 48 uur: knijp al het siroop wat nog aan de pandan zit eruit.","Kook een ruime pan water en zet een kom met ijswater klaar. Blancheer de pandanbladeren ca. 5 minuten (niet bruin laten worden).","Leg de pandan in het ijswater, haal eruit. Doe per 100 ml suikersiroop 30 g pandan in de blender en blend fijn.","Haal alles door een passeerdoek en vang op in een grote maatbeker.","Vacuumeer per 200/250 ml. Vergeet niet te stickeren.","Bewaar fifo in de vriezer of koeling max 1 week."]},
-  {name:"Improved pornstar siroop",supplies:"2,5 kg passievruchtpuree, 2,5 kg mangopuree, 750 g witte chocolade, 7500 g suiker, pan, weegschaal",steps:["Smelt de 750 g witte chocolade au bain-marie.","Doe de passievrucht- en mangopuree in de pan en verwarm.","Als de purees geen suiker bevatten, voeg dan de suiker toe (anders niet).","Als de purees warm zijn, voeg de gesmolten chocolade toe. Roer goed door.","Haal van het vuur en laat afgedekt afkoelen in de grote koeling.","Eenmaal afgekoeld vacuumeer per 1 L fifo in de (kleine) vriezer."]},
-  {name:"Stoofpeersiroop",supplies:"500 ml peersiroop, 1 kaneelstokje, 2 steranijs, klein handje jeneverbessen, klein handje kruidnagel, 1 gekneusde citroengras, 1 laurierblad, pan",steps:["Voeg alle specerijen toe aan de peersiroop in een pan.","Verwarm op laag vuur en laat zachtjes sudderen totdat de siroop de smaken heeft opgenomen (ca. 20-30 min). Niet laten koken.","Laat afkoelen en finestrain in een maatbeker.","Vacuumeer en sticker. Bewaar in de koeling of vriezer."]}
-];
-
-
-// ─── STATE ───────────────────────────────────────────────────────────────────
-let view = "batch";
-let batchIdx = 0;
-let batchScale = 1.0;
-let juiceIdx = 0;
-let juiceShellWeight = 100;
-let activeRecipeIdx = 0;
-let activeSyrupIdx = 0;
-let batchExpanded = true;
-let editMode = false;
-let currentSeasonId = 'winter2026'; // updated on season switch; overridden by _meta in DB
-let dbLoaded = false;
-
-// Live data (from DB or local fallback)
+// ========== STATE ==========
+let allData = {};
 let liveBatch = [];
-let liveSections = [];
-let liveSyropen = [];
+let currentView = 'batch';
+let currentEditId = null;
+let currentEditType = 'section';
+let batchMult = 10;
 
-// ─── INIT ────────────────────────────────────────────────────────────────────
-async function init(){
-  // Show something instantly from localStorage while Supabase loads
-  const stored = localStorage.getItem('casachow_data');
-  if(stored){
-    try{
-      const d = JSON.parse(stored);
-      liveBatch = (d.batch && d.batch.length > 0) ? d.batch.filter(b=>!b._hidden) : batchCocktails;
-      liveSections = d.sections || sections;
-      liveSyropen = d.syropen || syropen;
-      if(d.currentSeasonId) currentSeasonId = d.currentSeasonId;
-    } catch(e){ loadLocalFallback(); }
-  } else {
-    loadLocalFallback();
-  }
-  await loadMepState();
+// ========== INIT ==========
+async function init() {
   buildSidebar();
-  renderBatch();
-
-  // Always load from Supabase (priority over localStorage)
-  setSync('Laden...');
+  // Toon cached data meteen als die er is
   try {
-    const rows = await sbGet('recepten');
-    if(rows && rows.length > 0){
-      dbLoaded = true;
-      loadFromDB(rows);
-      saveLocal();
-      setSync('');
-      buildSidebar();
-      rerender();
-    } else if(rows !== null){
-      // DB empty, seed it
-      await seedDB();
-    } else {
-      setSync('Offline');
+    const cached = localStorage.getItem(LOCAL_KEY);
+    if (cached) {
+      processData(JSON.parse(cached));
+      renderView(currentView);
     }
-  } catch(e){
-    console.warn('Supabase niet beschikbaar, gebruik lokale opslag', e);
-    setSync('Offline');
-  }
+  } catch(e) {}
+  // Laad vers
+  await loadFromSupabase();
 }
 
-function loadLocalFallback(){
-  liveBatch = batchCocktails;
-  liveSections = sections;
-  liveSyropen = syropen;
-}
-
-function saveLocal(){
-  try{
-    localStorage.setItem('casachow_data', JSON.stringify({
-      batch: liveBatch,
-      sections: liveSections,
-      syropen: liveSyropen,
-      currentSeasonId: currentSeasonId
-    }));
-  } catch(e){ console.warn('localStorage vol', e); }
-}
-
-function loadFromDB(rows){
-  // Handle _meta rows
-  const metaRows = rows.filter(r=>r.sectie==='_meta');
-  metaRows.forEach(r=>{
-    if(r.naam==='currentSeasonId' && r.data?.value) currentSeasonId = r.data.value;
-  });
-
-  const dbBatch = rows.filter(r=>r.sectie==='batch' && !r.data._hidden).map(r=>r.data);
-  const permanentDefaults = batchCocktails.filter(c=>c.permanent);
-  // Merge: keep permanent defaults that aren't already in DB (by id or name), add at END
-  const dbIds = new Set(dbBatch.map(b=>b.id||b.name));
-  const missingPermanents = permanentDefaults.filter(p=>!dbIds.has(p.id) && !dbIds.has(p.name));
-  liveBatch = [...dbBatch, ...missingPermanents];
-  liveSyropen = rows.filter(r=>r.sectie==='siropen').map(r=>{return {...r.data, _id: r.id}});
-
-  // Build sections from DB (exclude system rows)
-  const systemSections = new Set(['batch','siropen','juice','_meta','meplijst','mep_custom']);
-  const sectionMap = {};
-  rows.filter(r=>!systemSections.has(r.sectie)).forEach(r=>{
-    if(!sectionMap[r.sectie]) sectionMap[r.sectie] = [];
-    sectionMap[r.sectie].push({...r.data, _id: r.id});
-  });
-
-  // Collect all section IDs from both hardcoded list and DB
-  const knownOrder = sections.map(s=>s.id);
-  const dbSectionIds = Object.keys(sectionMap);
-  const allIds = [...new Set([...knownOrder, ...dbSectionIds])];
-  if(!allIds.includes(currentSeasonId)) allIds.push(currentSeasonId);
-
-  // Helper: parse season id like "winter2026" or "zomer2025" into sort key
-  // Higher = newer. winter=1, zomer=0 within same year so winter2026 > zomer2026
-  function seasonSortKey(id){
-    const m = id.match(/^(winter|zomer|lente|herfst)(\d{4})$/);
-    if(!m) return -1; // non-season sections go to bottom of season block
-    const year = parseInt(m[2]);
-    const season = m[1]==='winter'?3 : m[1]==='herfst'?2 : m[1]==='zomer'?1 : 0;
-    return year*10 + season;
-  }
-
-  // Separate season IDs from non-season IDs
-  const nonSeasonOrder = ['extra','slush','nul','classics']; // known non-season section order
-  const seasonIds = allIds.filter(id=>seasonSortKey(id)>0);
-  const nonSeasonIds = allIds.filter(id=>seasonSortKey(id)<0);
-
-  // Sort seasons newest first
-  seasonIds.sort((a,b)=>seasonSortKey(b)-seasonSortKey(a));
-
-  // currentSeasonId always first among seasons (in case sort doesn't catch it)
-  // Only show current season + 1 previous season in sidebar (hide older ones)
-  const seasonsSortedAll = [currentSeasonId, ...seasonIds.filter(id=>id!==currentSeasonId)];
-  const seasonsSorted = seasonsSortedAll.slice(0, 2); // current + 1 previous max
-
-  // Non-seasons keep their original relative order
-  const reordered = [...nonSeasonIds.filter(id=>!seasonIds.includes(id)), ...seasonsSorted];
-  // Actually: sidebar order is non-seasons first (classics etc), then seasons newest->oldest
-  // But looking at screenshot: Classics & Losse cocktails, Slush, 0.0 come BEFORE old seasons
-  // So: [non-season sections in knownOrder] then [seasons newest first]
-  const nonSeasonSorted = nonSeasonIds.sort((a,b)=>{
-    const ai = knownOrder.indexOf(a); const bi = knownOrder.indexOf(b);
-    return (ai<0?999:ai)-(bi<0?999:bi);
-  });
-  const finalOrder = [...nonSeasonSorted, ...seasonsSorted];
-
-  liveSections = finalOrder.map(id=>{
-    const local = sections.find(s=>s.id===id);
-    const label = local ? local.label : id.replace(/([a-z])(\d)/,'$1 $2').replace(/^./,c=>c.toUpperCase());
-    return {
-      id,
-      label,
-      cocktails: sectionMap[id] || (local ? local.cocktails : [])
-    };
-  }).filter(s=>!systemSections.has(s.id));
-}
-
-async function seedDB(){
-  setSync('Database vullen...');
-  const inserts = [];
-  
-  batchCocktails.forEach((c,i)=>inserts.push(sbInsert('recepten', {sectie:'batch', naam:c.name, data:c, volgorde:i})));
-  syropen.forEach((s,i)=>inserts.push(sbInsert('recepten', {sectie:'siropen', naam:s.name, data:s, volgorde:i})));
-  sections.forEach(sec=>{
-    sec.cocktails.forEach((c,i)=>inserts.push(sbInsert('recepten', {sectie:sec.id, naam:c.name, data:c, volgorde:i})));
-  });
-  
-  await Promise.all(inserts);
-  
-  // Reload
-  const rows = await sbGet('recepten');
-  if(rows){ dbLoaded=true; loadFromDB(rows); }
-  else { liveBatch=batchCocktails; liveSections=sections; liveSyropen=syropen; }
-  setSync('');
-}
-
-function setSync(msg){ document.getElementById('sync-status').textContent = msg; }
-
-// ─── SIDEBAR ─────────────────────────────────────────────────────────────────
-function buildSidebar(){
-  const sb = document.getElementById('sidebar');
-  let h = '';
-  h += `<button class="tab-btn sidebar-section meplijst-btn${view==='meplijst'?' active':''}" onclick="showMeplijst()">&#9745; Meplijst</button>`;
-  // Show current season name in batch label
-  const currentSeasonSection = liveSections.find(s=>s.id===currentSeasonId);
-  const currentSeasonLabel = currentSeasonSection ? currentSeasonSection.label : currentSeasonId.replace(/([a-z])(\d)/,'$1 $2').replace(/^./,c=>c.toUpperCase());
-  const batchLabel = 'Batch ' + currentSeasonLabel;
-  h += `<button class='tab-btn sidebar-section${view==='batch'?' active':''}' onclick='showBatch(0)'>${batchLabel}</button>`;
-  
-  h += `<button class="tab-btn sidebar-section${view==='juice'?' active':''}" onclick="showJuice(0)">Citroen/Limoen Acids</button>`;
-  
-  h += `<button class="tab-btn sidebar-section${view==='syrups'?' active':''}" onclick="showSyrups()">Siropen & Infusies</button>`;
-  
-  liveSections.forEach(sec=>{
-    h += `<button class="tab-btn sidebar-section${view===sec.id?' active':''}" onclick="showSection('${sec.id}')">${sec.label}</button>`;
-  });
-  
-  sb.innerHTML = h;
-}
-
-// ─── NAVIGATION ──────────────────────────────────────────────────────────────
-function showBatch(i){ view='batch'; batchIdx=i; batchScale=1.0; buildSidebar(); renderBatch(); closeSidebar(); }
-function showJuice(i){ view='juice'; juiceIdx=i; juiceShellWeight=100; buildSidebar(); renderJuice(); closeSidebar(); }
-function showSyrups(){ view='syrups'; buildSidebar(); renderSyrups(); closeSidebar(); }
-function showSection(id){ view=id; activeRecipeIdx=0; buildSidebar(); renderSection(id); closeSidebar(); }
-function goHome(){ showBatch(0); }
-
-function scrollToDetail(){
-  setTimeout(()=>{
-    const el = document.querySelector('.recipe-detail');
-    if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
-  }, 50);
-}
-
-// ─── RENDER HELPERS ──────────────────────────────────────────────────────────
-function r(n,d=1){return Math.round(n*Math.pow(10,d))/Math.pow(10,d)}
-function fmtML(ml){return Math.round(ml)+' ml'}
-
-function editCardBtn(type, idx){
-  if(!editMode) return '';
-  return `<button class="card-edit-btn" onclick="event.stopPropagation();openEdit('${type}',${idx})">Bewerk</button>`;
-}
-
-// ─── BATCH ───────────────────────────────────────────────────────────────────
-function renderBatch(){
-  const c = liveBatch[batchIdx] || liveBatch[0];
-  const _batchPageTitle = (()=>{ const s=liveSections.find(s=>s.id===currentSeasonId); return 'Batch '+(s?s.label:currentSeasonId.replace(/([a-z])(\d)/,'$1 $2').replace(/^./,c=>c.toUpperCase())); })();
-  if(!c){ document.getElementById('main').innerHTML=`<div class="page-title">${_batchPageTitle}</div><div class="page-sub">Geen recepten</div>`; return; }
-  const glasses=r(c.base*batchScale,1);
-  const baseTotalMl=c.ingredients.reduce((s,i)=>s+i.ml,0);
-  const scaledTotal=r(baseTotalMl*batchScale);
-  const ingRows=c.ingredients.map((ing,idx)=>{
-    if(ing.unit && ing.unit !== 'ml'){
-      // Non-ml ingredient: show as fixed (dashes/stuks/g don't scale the same way)
-      const scaled = ing.unit === 'g' ? r((ing.amt||ing.ml)*batchScale) : (ing.amt||0);
-      return `<tr><td>${ing.name}</td><td><div class="ing-input-wrap"><input class="ing-input" type="number" min="0" step="any" value="${scaled}" data-idx="${idx}" data-base="${ing.amt||0}" data-unit="${ing.unit}" oninput="lockToIng(this)"><span class="ing-unit">${ing.unit}</span></div></td></tr>`;
-    }
-    return `<tr><td>${ing.name}</td><td><div class="ing-input-wrap"><input class="ing-input" type="number" min="0" step="any" value="${r(ing.ml*batchScale)}" data-idx="${idx}" data-base="${ing.ml}" data-unit="ml" oninput="lockToIng(this)"><span class="ing-unit">ml</span></div></td></tr>`;
-  }).join('');
-  const specialRows=(c.specials||[]).map(s=>`<tr><td class="ing-special">${s}</td><td></td></tr>`).join('');
-  const cards=liveBatch.map((bc,i)=>`<div class="recipe-card recipe-card-edit${i===batchIdx?' active':''}" onclick="selectBatch(${i})">${editCardBtn('batch',i)}<div class="recipe-card-name">${bc.name}</div><div class="recipe-card-meta">${bc.ingredients.length} ingrediënten${(bc.tags||[]).includes('vriezer')?' &mdash; vriezer':''}</div></div>`).join('');
-  document.getElementById('main').innerHTML=
-    `<div class="page-title">${_batchPageTitle}</div><div class="page-sub">${_batchPageTitle} &mdash; basisrecept &times; ${c.base} glazen</div>`+
-    `<div class="recipe-grid">${cards}</div>`+
-    `<div class="recipe-detail"><div class="recipe-detail-title">${c.name}</div>`+
-    `<div class="scale-row"><div class="scale-field"><label>Aantal glazen</label><input type="number" min="1" step="1" id="inp-glasses" value="${glasses}" oninput="scaleByGlasses(this.value)"></div><div class="scale-field"><label>Schaalfactor</label><input type="number" min="0.1" step="0.5" id="inp-factor" value="${r(batchScale)}" oninput="scaleByFactor(this.value)"></div><div class="scale-field"><label>Totaal batch</label><input type="number" min="0" step="any" id="inp-total" value="${scaledTotal}" oninput="scaleByTotal(this.value,${baseTotalMl})"></div></div>`+
-    `<p class="hint-text">Pas ook een ingrediënt hieronder aan &mdash; de rest past automatisch mee.</p>`+
-    `<table class="ing-table"><thead><tr><th>Ingrediënt</th><th style="text-align:right">Hoeveelheid</th></tr></thead><tbody>${ingRows}${specialRows}</tbody></table>`+
-    (c.note?`<div class="note-box">${c.note}</div>`:'')+
-    `</div>`;
-}
-
-function selectBatch(i){ batchIdx=i; batchScale=1.0; renderBatch(); scrollToDetail(); }
-
-function scaleByGlasses(val){const v=parseFloat(val);if(!isNaN(v)&&v>0){batchScale=v/liveBatch[batchIdx].base;syncBatch()}}
-function scaleByFactor(val){const v=parseFloat(val);if(!isNaN(v)&&v>0){batchScale=v;syncBatch()}}
-function scaleByTotal(val,base){const v=parseFloat(val);if(!isNaN(v)&&v>0&&base>0){batchScale=v/base;syncBatch(true)}}
-function lockToIng(input){
-  const unit = input.dataset.unit || 'ml';
-  if(unit !== 'ml') return; // Only ml ingredients drive scale
-  const v=parseFloat(input.value);const b=parseFloat(input.dataset.base);
-  if(!isNaN(v)&&v>0&&b>0){batchScale=v/b;syncBatch(false,parseInt(input.dataset.idx))}
-}
-function syncBatch(skipTotal=false,skipIdx=-1){
-  const c=liveBatch[batchIdx];
-  const glasses=r(c.base*batchScale,1);
-  const base=c.ingredients.reduce((s,i)=>s+i.ml,0);
-  const total=r(base*batchScale);
-  const gEl=document.getElementById('inp-glasses');const fEl=document.getElementById('inp-factor');const tEl=document.getElementById('inp-total');
-  if(gEl)gEl.value=glasses;if(fEl)fEl.value=r(batchScale);if(!skipTotal&&tEl)tEl.value=total;
-  document.querySelectorAll('.ing-input').forEach(inp=>{
-    const idx=parseInt(inp.dataset.idx);if(idx===skipIdx)return;
-    const ing=c.ingredients[idx];
-    const unit=inp.dataset.unit||'ml';
-    if(unit==='ml') inp.value=r(ing.ml*batchScale);
-    else if(unit==='g') inp.value=r((ing.amt||0)*batchScale);
-    // dashes/stuks don't scale
-  });
-}
-
-// ─── JUICE ───────────────────────────────────────────────────────────────────
-function renderJuice(){
-  const j=juices[juiceIdx];const w=juiceShellWeight;
-  const citric=r(w*j.citricFactor,1);const malic=j.malicFactor>0?r(w*j.malicFactor,1):0;
-  const waterTotal=Math.round(w*j.waterFactor);const water500=Math.min(500,waterTotal);const waterRest=Math.max(0,waterTotal-500);
-  
-  const cards=juices.map((jj,i)=>`<div class="recipe-card${i===juiceIdx?' active':''}" onclick="selectJuice(${i})"><div class="recipe-card-name">${jj.name}</div><div class="recipe-card-meta">Acid calculator</div></div>`).join('');
-  
-  document.getElementById('main').innerHTML=
-    `<div class="page-title">Citroen/Limoen acids</div><div class="page-sub">Citroen/Limoen Acids &mdash; vul schilgewicht in</div>`+
-    `<div class="recipe-grid">${cards}</div>`+
-    `<div class="recipe-detail"><div class="recipe-detail-title">${j.name}</div>`+
-    `<div class="scale-row" style="grid-template-columns:1fr"><div class="scale-field"><label>Gewicht schillen (g)</label><input type="number" min="1" step="1" id="inp-shell" value="${w}" oninput="updateJuice(this.value)"></div></div>`+
-    `<div class="juice-section-title">Zuren</div><div class="juice-output-row"><div class="juice-output"><label>Citroenzuur (citric acid)</label><div class="val" id="j-citric">${citric} g</div></div>`+
-    (j.malicFactor>0?`<div class="juice-output"><label>Appelzuur (malic acid)</label><div class="val" id="j-malic">${malic} g</div></div>`:'')+`</div>`+
-    `<div class="juice-section-title">Water</div><div class="water-block"><div class="water-label-row"><span>Verdeling totaal water</span><span class="water-total" id="j-water">Totaal: ${fmtML(waterTotal)}</span></div>`+
-    `<div class="water-bar"><div class="water-seg a"><span class="w-lbl">Bij schillen (blender)</span><span class="w-amt" id="j-w-blend">${fmtML(water500)}</span></div><div class="water-seg b"><span class="w-lbl">Overig water</span><span class="w-amt" id="j-w-rest">${fmtML(waterRest)}</span></div></div>`+
-    `<div class="water-note">Zet 500 ml apart voor de blender. De rest gaat in de maatbeker waar je doorheen zeeft.</div></div>`+
-    `<div class="juice-section-title">Werkwijze</div><ol class="steps-list">${j.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`+
-    `<div class="note-box" style="margin-top:1rem">${j.note}</div>`+
-    `</div>`;
-}
-
-function selectJuice(i){ juiceIdx=i; juiceShellWeight=100; renderJuice(); scrollToDetail(); }
-
-function updateJuice(val){
-  const w=parseFloat(val);if(isNaN(w)||w<=0)return;juiceShellWeight=w;const j=juices[juiceIdx];
-  const citric=r(w*j.citricFactor,1);const malic=j.malicFactor>0?r(w*j.malicFactor,1):0;
-  const waterTotal=Math.round(w*j.waterFactor);const water500=Math.min(500,waterTotal);const waterRest=Math.max(0,waterTotal-500);
-  const el=id=>document.getElementById(id);
-  if(el('j-citric'))el('j-citric').textContent=citric+' g';if(el('j-malic'))el('j-malic').textContent=malic+' g';
-  if(el('j-water'))el('j-water').textContent='Totaal: '+fmtML(waterTotal);
-  if(el('j-w-blend'))el('j-w-blend').textContent=fmtML(water500);if(el('j-w-rest'))el('j-w-rest').textContent=fmtML(waterRest);
-}
-
-// ─── SYRUPS ──────────────────────────────────────────────────────────────────
-function renderSyrups(){
-  const s=liveSyropen[activeSyrupIdx];
-  if(!s){ document.getElementById('main').innerHTML='<div class="page-title">Siropen & Infusies</div><div class="page-sub">Geen recepten</div>'; return; }
-  const cards=liveSyropen.map((sy,i)=>`<div class="recipe-card recipe-card-edit${i===activeSyrupIdx?' active':''}" onclick="selectSyrup(${i})">${editCardBtn('syrup',i)}<div class="recipe-card-name">${sy.name}</div><div class="recipe-card-meta">${(sy.supplies||'').split(',').length} benodigdheden</div></div>`).join('');
-  const detail=`<div class="recipe-detail"><div class="recipe-detail-title">${s.name}</div>`+
-    `<div style="font-family:DM Mono,monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Benodigdheden</div>`+
-    `<div style="font-size:13px;color:var(--white-muted);margin-bottom:1rem;line-height:1.7">${s.supplies||''}</div>`+
-    `<div style="font-family:DM Mono,monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Bereiding</div>`+
-    `<ol class="steps-list">${(s.steps||[]).map(st=>`<li>${st}</li>`).join('')}</ol></div>`;
-  document.getElementById('main').innerHTML=`<div class="page-title">Siropen & Infusies</div><div class="page-sub">Recepten & bereidingswijze</div><div class="recipe-grid">${cards}</div>`+detail;
-}
-function selectSyrup(i){ activeSyrupIdx=i; renderSyrups(); scrollToDetail(); }
-
-// ─── SECTION ─────────────────────────────────────────────────────────────────
-function renderSection(id){
-  const sec=liveSections.find(s=>s.id===id);
-  if(!sec)return;
-  const cocktails=sec.cocktails||[];
-  const cards=cocktails.map((c,i)=>`<div class="recipe-card recipe-card-edit${i===activeRecipeIdx?' active':''}" onclick="selectRecipe('${id}',${i})">${editCardBtn('section_'+id,i)}<div class="recipe-card-name">${c.name}</div><div class="recipe-card-meta">${(c.ingredients||[]).length} ingrediënten</div></div>`).join('');
-  let detail='';
-  if(cocktails.length>0){
-    const c=cocktails[Math.min(activeRecipeIdx,cocktails.length-1)];
-    detail=`<div class="recipe-detail"><div class="recipe-detail-title">${c.name}</div>`+
-      (c.ingredients||[]).map(i=>`<div class="recipe-ing-row"><span class="recipe-ing-name">${i.name}${i._batch===false?'<span style="font-size:10px;color:var(--white-hint);margin-left:4px">(per glas)</span>':''}</span><span class="recipe-ing-amt">${i.amt}</span></div>`).join('')+
-      (c.note?`<div class="recipe-note">${c.note}</div>`:'')+`</div>`;
-  } else {
-    detail=`<div class="recipe-detail"><div class="recipe-detail-title" style="opacity:.5;font-size:18px">Nog geen cocktails</div><div class="recipe-ing-row" style="opacity:.4">Voeg recepten toe via de + knop</div></div>`;
-  }
-  document.getElementById('main').innerHTML=`<div class="page-title">${sec.label}</div><div class="page-sub">${id==='extra'?'Losse recepten':'Seizoenskaart &mdash; individuele cocktails'}</div><div class="recipe-grid">${cards}</div>`+detail;
-}
-function selectRecipe(secId,i){ activeRecipeIdx=i; renderSection(secId); scrollToDetail(); }
-
-// ─── SIDEBAR CONTROLS ────────────────────────────────────────────────────────
-function scrollToDetail(){ setTimeout(()=>{ const el=document.querySelector('.recipe-detail'); if(el)el.scrollIntoView({behavior:'smooth',block:'start'}); },50); }
-function closeSidebar(){
-  const sb=document.getElementById('sidebar');const btn=document.getElementById('burger');const ov=document.getElementById('overlay');
-  if(sb&&!sb.classList.contains('hidden')){ sb.classList.add('hidden');btn.classList.remove('open');ov.classList.remove('visible'); }
-}
-function toggleSidebar(){
-  const sb=document.getElementById('sidebar');const btn=document.getElementById('burger');const ov=document.getElementById('overlay');
-  sb.classList.toggle('hidden');btn.classList.toggle('open');ov.classList.toggle('visible');
-}
-function goHome(){ showBatch(0); }
-
-// ─── EDIT MODE ───────────────────────────────────────────────────────────────
-function onFabClick(){
-  if(!editMode){
-    document.getElementById('pwd-overlay').style.display='flex';
-    setTimeout(()=>document.getElementById('pwd-input').focus(),100);
-  } else {
-    exitEditMode();
-  }
-}
-function checkPwd(){
-  const val=document.getElementById('pwd-input').value;
-  if(val===PASSWORD){
-    document.getElementById('pwd-overlay').style.display='none';
-    document.getElementById('pwd-input').value='';
-    document.getElementById('pwd-error').style.display='none';
-    enterEditMode();
-  } else {
-    document.getElementById('pwd-error').style.display='block';
-  }
-}
-function enterEditMode(){
-  editMode=true;
-  document.getElementById('edit-fab').classList.add('active');
-  document.getElementById('edit-bar').classList.add('visible');
-  document.body.classList.add('edit-active');
-  rerender();
-}
-function exitEditMode(){
-  editMode=false;
-  document.getElementById('edit-fab').classList.remove('active');
-  document.getElementById('edit-bar').classList.remove('visible');
-  document.body.classList.remove('edit-active');
-  rerender();
-}
-function rerender(){
-  if(view==='batch') renderBatch();
-  else if(view==='juice') renderJuice();
-  else if(view==='syrups') renderSyrups();
-  else renderSection(view);
-}
-
-// ─── ADD/EDIT MODAL ──────────────────────────────────────────────────────────
-let currentEditType = 'batch';
-let currentEditIdx = -1;
-let parsedImport = [];
-
-function getNextSeason(){
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth(); // 0-11
-  // Zomer = apr-sep (3-8), Winter = okt-mar (9-3)
-  // Next season after current:
-  if(month >= 3 && month <= 8){
-    // Currently zomer -> next is winter same year
-    return {id:'winter'+year, label:'Winter '+year};
-  } else {
-    // Currently winter -> next is zomer next year
-    const nextYear = month >= 9 ? year+1 : year;
-    return {id:'zomer'+nextYear, label:'Zomer '+nextYear};
-  }
-}
-
-const SECTIES = [
-  {id:'batch', label: 'Batch calculator'},
-  {id:'siropen', label:'Siropen & Infusies'},
-  {id:'extra', label:'Classics & Losse cocktails'},
-  {id:'nul', label:'0.0 Cocktails'},
-  {id:'zomer2026', label:'Zomer 2026'},
-];
-
-function getSectiesWithNext(){
-  const base = [
-    {id:'batch', label: 'Batch calculator'},
-    {id:'siropen', label:'Siropen & Infusies'},
-    {id:'extra', label:'Classics & Losse cocktails'},
-    {id:'nul', label:'0.0 Cocktails'},
-  ];
-  
-  // Add all season sections from liveSections (newest first)
-  const seasonSections = liveSections
-    .filter(s=>s.id.startsWith('zomer')||s.id.startsWith('winter'))
-    .sort((a,b)=>{
-      const yA=parseInt(a.id.replace(/[^0-9]/g,''))||0;
-      const yB=parseInt(b.id.replace(/[^0-9]/g,''))||0;
-      if(yA!==yB) return yB-yA;
-      return (b.id.startsWith('winter')?1:0)-(a.id.startsWith('winter')?1:0);
-    });
-  seasonSections.forEach(s=>base.push({id:s.id,label:s.label}));
-  
-  // Also add slush and other non-season sections
-  liveSections
-    .filter(s=>!s.id.startsWith('zomer')&&!s.id.startsWith('winter'))
-    .forEach(s=>{
-      if(!base.find(b=>b.id===s.id)) base.push({id:s.id,label:s.label});
-    });
-  
-  return base;
-}
-
-function buildSectiePills(containerId, activeId, onSelect){
-  const el = document.getElementById(containerId);
-  const secties = getSectiesWithNext().filter(s=>s.id!=='batch');
-  el.innerHTML = secties.map(s=>`<div class="tab-pill${s.id===activeId?' active':''}" onclick="(${onSelect})('${s.id}',this)">${s.label}</div>`).join('');
-}
-
-function showAddModal(){
-  currentEditIdx = -1;
-  document.getElementById('edit-id').value = '';
-  document.getElementById('f-naam').value = '';
-  document.getElementById('f-note-batch').value = '';
-  document.getElementById('f-note').value = '';
-  document.getElementById('f-base').value = '10';
-  document.getElementById('f-vriezer').value = 'nee';
-  document.getElementById('delete-btn').style.display = 'none';
-  document.getElementById('modal-title').textContent = 'Recept toevoegen';
-  document.getElementById('ing-list').innerHTML = '';
-  document.getElementById('specials-list').innerHTML = '';
-  document.getElementById('steps-list').innerHTML = '';
-  document.getElementById('supplies-list').innerHTML = '';
-  currentEditType = view==='syrups'?'siropen':view==='batch'?'batch':'section';
-  addIngRow();
-  buildSectiePills('sectie-pills', currentEditType==='section'?view:currentEditType, (id,el)=>{
-    currentEditType = id==='siropen'?'siropen':id==='batch'?'batch':'section';
-    if(id!=='batch'&&id!=='siropen') view=id;
-    document.querySelectorAll('#sectie-pills .tab-pill').forEach(p=>p.classList.remove('active'));
-    el.classList.add('active');
-    updateModalFields();
-  });
-  updateModalFields();
-  document.getElementById('add-modal').classList.add('visible');
-}
-
-function openEdit(type, idx){
-  currentEditIdx = idx;
-  let data;
-  if(type==='batch'){ data=liveBatch[idx]; currentEditType='batch'; }
-  else if(type==='syrup'){ data=liveSyropen[idx]; currentEditType='siropen'; }
-  else { const secId=type.replace('section_',''); const sec=liveSections.find(s=>s.id===secId); data=sec.cocktails[idx]; currentEditType='section'; view=secId; }
-  
-  document.getElementById('edit-id').value = data._id||'';
-  document.getElementById('f-naam').value = data.name||'';
-  document.getElementById('f-note-batch').value = data.note||'';
-  document.getElementById('f-note').value = data.note||'';
-  document.getElementById('f-base').value = data.base||10;
-  document.getElementById('f-vriezer').value = (data.tags||[]).includes('vriezer')?'ja':'nee';
-  document.getElementById('delete-btn').style.display = 'inline-block';
-  document.getElementById('modal-title').textContent = 'Recept bewerken';
-  
-  // Fill ingredients
-  document.getElementById('ing-list').innerHTML='';
-  const isBatch = currentEditType==='batch' || document.querySelector('#sectie-pills .tab-pill.active')?.dataset?.id==='batch';
-  if(isBatch){
-    (data.ingredients||[]).forEach(i=>addIngRow(i.name, i.ml+'', i.unit||'ml'));
-    document.getElementById('specials-list').innerHTML='';
-    (data.specials||[]).forEach(s=>addSpecialRow(s));
-  } else if(currentEditType==='siropen'){
-    document.getElementById('supplies-list').innerHTML='';
-    (data.supplies||'').split(',').map(s=>s.trim()).filter(Boolean).forEach(s=>{
-      // Try to parse "naam — 50 ml" format
-      const m = s.match(/^(.+?)\s*[—-]\s*([\d.,]+)\s*(\w+)?$/);
-      if(m) addSupplyRow(m[1].trim(), m[2], m[3]||'');
-      else addSupplyRow(s);
-    });
-    document.getElementById('steps-list').innerHTML='';
-    (data.steps||[]).forEach(s=>addStepRow(s));
-  } else {
-    (data.ingredients||[]).forEach(i=>addIngRow(i.name, i.amt, 'ml', i._batch !== undefined ? i._batch : null));
-  }
-  
-  buildSectiePills('sectie-pills', currentEditType==='siropen'?'siropen':currentEditType==='batch'?'batch':view, ()=>{});
-  updateModalFields();
-  document.getElementById('add-modal').classList.add('visible');
-}
-
-function updateModalFields(){
-  const isBatch = currentEditType==='batch';
-  const isSiroop = currentEditType==='siropen';
-  const isSection = !isBatch && !isSiroop;
-  document.getElementById('batch-fields').style.display = isBatch?'block':'none';
-  document.getElementById('specials-section').style.display = isBatch?'block':'none';
-  document.getElementById('steps-section').style.display = isSiroop?'block':'none';
-  document.getElementById('note-field').style.display = isSection?'block':'none';
-  document.getElementById('ing-label').style.display = isSiroop?'none':'flex';
-  const batchHint = document.getElementById('ing-batch-hint');
-  if(batchHint) batchHint.style.display = isSection?'inline':'none';
-  document.getElementById('ing-list').style.display = isSiroop?'none':'block';
-  document.querySelector('.btn-add-ing').style.display = isSiroop?'none':'block';
-}
-
-
-function addIngRow(name='', amt='', unit='ml', inBatch=null){
-  const div = document.createElement('div');
-  div.className = 'ing-row-edit';
-
-  // Detect unit from amt string
-  let detectedUnit = unit || 'ml';
-  if(typeof amt === 'string'){
-    if(amt.toLowerCase().includes('dash')) detectedUnit='dashes';
-    else if(amt.toLowerCase().includes('stuk')) detectedUnit='stuks';
-    else if(/\s*g$/.test(amt.trim()) && !amt.toLowerCase().includes('ml')) detectedUnit='g';
-    else if(amt.toLowerCase().includes(' el') || amt.toLowerCase().endsWith('el')) detectedUnit='el';
-    else if(amt.toLowerCase().includes(' tl') || amt.toLowerCase().endsWith('tl')) detectedUnit='tl';
-  }
-
-  // Parse numeric value from amt string
-  const numVal = amt ? amt.toString().replace(/[^0-9.,]/g,'') : '';
-
-  const inputStyle = 'background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--white);font-family:DM Sans,sans-serif;font-size:14px;padding:7px 10px;outline:none;width:100%';
-  const numStyle = 'background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--white);font-family:DM Mono,monospace;font-size:14px;padding:7px 8px;outline:none;text-align:right;-moz-appearance:textfield;width:100%';
-  const selStyle = 'background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--white);font-family:DM Sans,sans-serif;font-size:13px;padding:7px 6px;outline:none;cursor:pointer;width:100%';
-  const btnStyle = 'background:none;border:none;color:var(--white-hint);cursor:pointer;font-size:18px;line-height:1;padding:4px';
-
-  const unitSelect =
-    `<select class="ing-unit-select" style="${selStyle}">` +
-    `<option value="ml" ${detectedUnit==='ml'?'selected':''}>ml</option>` +
-    `<option value="dashes" ${detectedUnit==='dashes'?'selected':''}>dashes</option>` +
-    `<option value="stuks" ${detectedUnit==='stuks'?'selected':''}>stuks</option>` +
-    `<option value="g" ${detectedUnit==='g'?'selected':''}>g</option>` +
-    `<option value="el" ${detectedUnit==='el'?'selected':''}>el</option>` +
-    `<option value="tl" ${detectedUnit==='tl'?'selected':''}>tl</option>` +
-    `</select>`;
-
-  // For section cocktails: show "B" (batch) checkbox per ingredient
-  // inBatch=null means auto-detect: default true unless name matches fresh keywords
-  const isSection = currentEditType === 'section';
-  if(isSection){
-    // Default: checked=true unless explicitly false or name looks fresh
-    const checked = inBatch === false ? false : (inBatch === true ? true : !isFresh(name));
-    const batchCheckStyle = 'display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0 2px';
-    // naam | getal | eenheid | B-checkbox | verwijder
-    div.style.gridTemplateColumns = '1fr 70px 85px 28px 32px';
-    div.innerHTML =
-      `<input type="text" placeholder="Naam" value="${name}" style="${inputStyle}">` +
-      `<input type="number" placeholder="0" value="${numVal}" min="0" step="any" class="ing-amount-input" style="${numStyle}">` +
-      unitSelect +
-      `<label title="In batch opnemen" style="${batchCheckStyle}"><input type="checkbox" class="ing-batch-cb" ${checked?'checked':''} style="width:14px;height:14px;cursor:pointer;accent-color:#f5a623"></label>` +
-      `<button class="btn-remove" onclick="this.parentElement.remove()" style="${btnStyle}">&times;</button>`;
-  } else {
-    // Batch / default: naam | getal | eenheid | verwijder (unchanged)
-    div.style.gridTemplateColumns = '1fr 70px 85px 32px';
-    div.innerHTML =
-      `<input type="text" placeholder="Naam" value="${name}" style="${inputStyle}">` +
-      `<input type="number" placeholder="0" value="${numVal}" min="0" step="any" class="ing-amount-input" style="${numStyle}">` +
-      unitSelect +
-      `<button class="btn-remove" onclick="this.parentElement.remove()" style="${btnStyle}">&times;</button>`;
-  }
-
-  document.getElementById('ing-list').appendChild(div);
-}
-function addSpecialRow(val=''){
-  const div = document.createElement('div');
-  div.className = 'ing-row-edit';
-  div.style.gridTemplateColumns = '1fr 32px';
-  div.innerHTML = `<input type="text" placeholder="Special / garnering" value="${val}"><button class="btn-remove" onclick="this.parentElement.remove()">&times;</button>`;
-  document.getElementById('specials-list').appendChild(div);
-}
-function addSupplyRow(name='', amt='', unit='ml'){
-  const div = document.createElement('div');
-  div.className = 'ing-row-edit';
-  const numVal = amt ? amt.toString().replace(/[^0-9.,]/g,'') : '';
-  let detectedUnit = unit || '';
-  if(typeof amt === 'string'){
-    if(amt.toLowerCase().includes('dash')) detectedUnit='dashes';
-    else if(amt.toLowerCase().includes('stuk')) detectedUnit='stuks';
-    else if(/\s*g$/.test(amt.trim()) && !amt.toLowerCase().includes('ml')) detectedUnit='g';
-  }
-  const inputStyle = 'background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--white);font-family:DM Sans,sans-serif;font-size:14px;padding:7px 10px;outline:none;width:100%';
-  const numStyle = 'background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--white);font-family:DM Mono,monospace;font-size:14px;padding:7px 8px;outline:none;text-align:right;-moz-appearance:textfield;width:100%';
-  const selStyle = 'background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--white);font-family:DM Sans,sans-serif;font-size:13px;padding:7px 6px;outline:none;cursor:pointer;width:100%';
-  const btnStyle = 'background:none;border:none;color:var(--white-hint);cursor:pointer;font-size:18px;line-height:1;padding:4px';
-  div.style.gridTemplateColumns = '1fr 70px 85px 32px';
-  div.innerHTML =
-    `<input type="text" placeholder="Benodigdheid" value="${name}" style="${inputStyle}">` +
-    `<input type="number" placeholder="0" value="${numVal}" min="0" step="any" style="${numStyle}">` +
-    `<select style="${selStyle}">` +
-      `<option value="" ${!detectedUnit?'selected':''}>&mdash;</option>` +
-      `<option value="ml" ${detectedUnit==='ml'?'selected':''}>ml</option>` +
-      `<option value="g" ${detectedUnit==='g'?'selected':''}>g</option>` +
-      `<option value="stuks" ${detectedUnit==='stuks'?'selected':''}>stuks</option>` +
-      `<option value="el" ${detectedUnit==='el'?'selected':''}>el</option>` +
-      `<option value="tl" ${detectedUnit==='tl'?'selected':''}>tl</option>` +
-    `</select>` +
-    `<button class="btn-remove" onclick="this.parentElement.remove()" style="${btnStyle}">&times;</button>`;
-  document.getElementById('supplies-list').appendChild(div);
-}
-
-function addStepRow(val=''){
-  const div = document.createElement('div');
-  div.className = 'ing-row-edit';
-  div.style.gridTemplateColumns = '1fr 32px';
-  div.innerHTML = `<input type="text" placeholder="Stap..." value="${val}"><button class="btn-remove" onclick="this.parentElement.remove()">&times;</button>`;
-  document.getElementById('steps-list').appendChild(div);
-}
-
-// ─── KOSTPRIJS PER INGREDIENT ────────────────────────────────────────────────
-// Prijs per ml in euro's. Naam in lowercase, gedeeltelijke match werkt ook.
-const KOSTPRIJS_PER_ML = [
-  // Spirits
-  {match:'sesam whisky',       perMl: 50/700},
-  {match:'reposado tequila',   perMl: 25/700},
-  {match:'mezcal',             perMl: 35/700},
-  {match:'vodka',              perMl: 13/700},
-  {match:'soju',               perMl: 8/700},
-  {match:'spiced rum',         perMl: 15/700},
-  {match:'campari',            perMl: 21.80/1000},
-  {match:'amaretto',           perMl: 116.57/10000},
-  // Likeuren
-  {match:'lychee likeur',      perMl: 15/700},
-  {match:'mango likeur',       perMl: 15/700},
-  {match:'baileys',            perMl: 15/1000},
-  // Siropen & cordials
-  {match:'tamarinde cordial',  perMl: 0.011},
-  {match:'thai siroop',        perMl: 0.011},
-  {match:'vanille siroop',     perMl: 7.03/700},
-  {match:'ube concentraat',    perMl: 14.44/700},
-  // Overig batchbaar
-  {match:'kokosroom',          perMl: 3.87/1000},
-  {match:'yakult',             perMl: 0.80/65},
-];
-
-function getKostprijsPerMl(name){
-  const lower = name.toLowerCase();
-  const match = KOSTPRIJS_PER_ML.find(k => lower.includes(k.match));
-  return match ? match.perMl : null;
-}
-
-function parseAmtMl(amt){
-  if(!amt) return null;
-  const m = amt.toString().match(/([\d,.]+)\s*ml/i);
-  if(!m) return null;
-  return parseFloat(m[1].replace(',','.'));
-}
-
-function calcCocktailKostprijs(cocktail){
-  let total = 0;
-  let allKnown = true;
-  for(const ing of (cocktail.ingredients||[])){
-    const ml = parseAmtMl(ing.amt);
-    if(!ml){ allKnown = false; continue; }
-    const perMl = getKostprijsPerMl(ing.name);
-    if(perMl == null){ allKnown = false; continue; }
-    total += ml * perMl;
-  }
-  return {total: Math.round(total*100)/100, allKnown};
-}
-
-// ─── INGREDIENTS TO EXCLUDE FROM BATCH (FRESH/CARBONATED) ───────────────────
-const FRESH_KEYWORDS = [
-  'limoen','citroen','sinaasappel','grapefruit','sap','juice',
-  'bruiswater','soda','gingerbeer','tonic','spuitwater','foamee',
-  'garnering','schijfje','partjes','blaadjes','takje','stengel',
-  'druppels','saline','yakult'
-];
-
-function isFresh(name){
-  const lower = name.toLowerCase();
-  return FRESH_KEYWORDS.some(k => lower.includes(k));
-}
-
-function isNewestSeason(sectionId){
-  return sectionId === currentSeasonId;
-}
-
-function generateBatchFromCocktail(cocktailData){
-  const base = 10;
-  const batchIngredients = (cocktailData.ingredients || [])
-    .filter(i => i.name && i.amt && i.amt !== '' && (i._batch !== false) && !isFresh(i.name))
-    .map(i => {
-      // Parse amount: "50 ml" -> 50, then multiply by base
-      const match = i.amt.toString().match(/([\d,.]+)/);
-      if(!match) return null;
-      const ml = parseFloat(match[1].replace(',','.'));
-      if(isNaN(ml) || ml <= 0) return null;
-      return { name: i.name, ml: Math.round(ml * base) };
-    })
-    .filter(Boolean);
-  
-  if(batchIngredients.length === 0) return null;
-  
-  return {
-    id: 'batch_' + Date.now(),
-    name: cocktailData.name,
-    base: base,
-    ingredients: batchIngredients,
-    specials: ['Snuf zout'],
-    note: '',
-    tags: [],
-    _autogenerated: true
-  };
-}
-
-function showBatchGeneratedNotice(name){
-  const notice = document.createElement('div');
-  notice.style.cssText = 'position:fixed;bottom:90px;right:24px;background:var(--green-dark);border:1px solid var(--gold);border-radius:var(--radius);padding:.75rem 1.25rem;font-size:13px;color:var(--white);z-index:500;max-width:280px;line-height:1.5';
-  notice.innerHTML = `<strong style="color:var(--gold)">Batch aangemaakt</strong><br>Batch recept voor <em>${name}</em> is automatisch toegevoegd aan de Batch calculator. Controleer en pas aan indien nodig.`;
-  document.body.appendChild(notice);
-  setTimeout(()=>notice.remove(), 5000);
-}
-
-async function saveRecept(){
-  const naam = document.getElementById('f-naam').value.trim();
-  if(!naam){ alert('Vul een naam in'); return; }
-  const id = document.getElementById('edit-id').value;
-  
-  let data, sectie;
-  if(currentEditType==='batch'){
-    const ings = [...document.getElementById('ing-list').querySelectorAll('.ing-row-edit')].map(row=>{
-      const nameInput = row.querySelector('input[placeholder="Naam"]');
-      const amtInput = row.querySelector('.ing-amount-input') || row.querySelectorAll('input')[1];
-      const unitSelect = row.querySelector('.ing-unit-select');
-      const name = nameInput ? nameInput.value.trim() : '';
-      const amt = parseFloat(amtInput ? amtInput.value : 0) || 0;
-      const unit = unitSelect ? unitSelect.value : 'ml';
-      if(!name) return null;
-      // Store as ml for ml, otherwise store amt + unit separately
-      if(unit === 'ml') return {name, ml: amt};
-      return {name, ml: 0, amt: amt, unit: unit};
-    }).filter(Boolean);
-    const specials = [...document.getElementById('specials-list').querySelectorAll('.ing-row-edit')].map(row=>row.querySelector('input').value.trim()).filter(Boolean);
-    const existingPermanent = currentEditIdx >= 0 && liveBatch[currentEditIdx]?.permanent;
-    data = {name:naam, ingredients:ings, specials, base:parseInt(document.getElementById('f-base').value)||10, tags:document.getElementById('f-vriezer').value==='ja'?['vriezer']:[], note:document.getElementById('f-note-batch').value.trim(), ...(existingPermanent ? {permanent:true} : {})};
-    sectie = 'batch';
-  } else if(currentEditType==='siropen'){
-    const steps = [...document.getElementById('steps-list').querySelectorAll('.ing-row-edit')].map(row=>row.querySelector('input').value.trim()).filter(Boolean);
-    const suppliesArr = [...document.getElementById('supplies-list').querySelectorAll('.ing-row-edit')].map(row=>{
-      const inputs = row.querySelectorAll('input');
-      const sel = row.querySelector('select');
-      const name = inputs[0]?.value.trim();
-      const num = inputs[1]?.value.trim();
-      const unit = sel?.value || '';
-      if(!name) return null;
-      return num ? name + ' — ' + num + (unit?' '+unit:'') : name;
-    }).filter(Boolean);
-    const supplies = suppliesArr.join(', ');
-    data = {name:naam, supplies, steps};
-    sectie = 'siropen';
-  } else {
-    const ings = [...document.getElementById('ing-list').querySelectorAll('.ing-row-edit')].map(row=>{
-      const inputs=row.querySelectorAll('input[type="text"],input[type="number"]');
-      const nameInput=row.querySelector('input[placeholder="Naam"]');
-      const amtInput=row.querySelector('.ing-amount-input');
-      const sel=row.querySelector('select');
-      const batchCb=row.querySelector('.ing-batch-cb');
-      const name=(nameInput||inputs[0])?.value.trim()||'';
-      const num=(amtInput||inputs[1])?.value.trim()||'';
-      const unit=sel?sel.value:'';
-      const amt = num && unit ? num+' '+unit : (num||'');
-      const _batch = batchCb ? batchCb.checked : true;
-      if(!name) return null;
-      return {name, amt, _batch};
-    }).filter(Boolean);
-    data = {name:naam, ingredients:ings, note:document.getElementById('f-note').value.trim()};
-    sectie = view;
-  }
-  
-  setSync('Opslaan...');
-  let result;
-  if(id){
-    result = await sbUpdate('recepten', id, {naam, data});
-  } else {
-    result = await sbInsert('recepten', {sectie, naam, data, volgorde:Date.now()});
-  }
-  
-  if(result){
-    setSync('Opgeslagen ✓');
-    setTimeout(()=>setSync(''),2000);
-    closeModal('add-modal');
-    const rows = await sbGet('recepten');
-    if(rows){ loadFromDB(rows); saveLocal(); buildSidebar(); rerender(); }
-  } else {
-    setSync('Lokaal opgeslagen');
-    setTimeout(()=>setSync(''),2000);
-    closeModal('add-modal');
-    rerender();
-  }
-  
-  // Auto-generate batch if saving to newest season card
-  if(currentEditType === 'section' && isNewestSeason(view) && currentEditIdx === -1){
-    const batchData = generateBatchFromCocktail(data);
-    if(batchData){
-      liveBatch.push(batchData);
-      saveLocal();
-      await sbInsert('recepten', {sectie:'batch', naam:batchData.name, data:batchData, volgorde:Date.now()});
-      showBatchGeneratedNotice(batchData.name);
-    }
-  }
-}
-
-async function deleteRecept(){
-  if(!confirm('Weet je zeker dat je dit recept wilt verwijderen?')) return;
-  const id = document.getElementById('edit-id').value;
-  setSync('Verwijderen...');
-  
-  // Remove locally - use both name and index for reliability
-  const deleteName = document.getElementById('f-naam').value.trim();
-  if(currentEditType === 'batch'){
-    liveBatch = liveBatch.filter((c,i) => i !== currentEditIdx && c.name !== deleteName);
-  } else if(currentEditType === 'siropen'){
-    liveSyropen = liveSyropen.filter((c,i) => i !== currentEditIdx && c.name !== deleteName);
-  } else {
-    const sec = liveSections.find(s => s.id === view);
-    if(sec) sec.cocktails = sec.cocktails.filter((c,i) => i !== currentEditIdx && c.name !== deleteName);
-  }
-  saveLocal();
-  console.log('Deleted locally:', deleteName, 'type:', currentEditType, 'idx:', currentEditIdx);
-  
-  // Also remove from DB if we have an id
-  if(id) await sbDelete('recepten', id);
-  
-  setSync('Verwijderd ✓');
-  setTimeout(()=>setSync(''),2000);
-  closeModal('add-modal');
-  buildSidebar();
-  rerender();
-}
-
-// ─── SEASON SWITCH ───────────────────────────────────────────────────────────
-function showSeasonModal(){
-  document.getElementById('season-step-1').style.display='block';
-  document.getElementById('season-step-2').style.display='none';
-  document.getElementById('f-season-confirm').value='';
-  document.getElementById('season-confirm-btn').style.opacity='0.4';
-  document.getElementById('season-confirm-btn').style.pointerEvents='none';
-  const next = getNextSeason();
-  setTimeout(()=>{
-    const el = document.getElementById('f-season');
-    if(el && !el.value) el.value = next.label;
-  }, 50);
-  document.getElementById('season-modal').classList.add('visible');
-}
-
-function seasonStep2(){
-  const name = document.getElementById('f-season').value.trim();
-  if(!name){ alert('Vul eerst een naam in'); return; }
-  document.getElementById('season-step-1').style.display='none';
-  document.getElementById('season-step-2').style.display='block';
-  document.getElementById('season-confirm-text').textContent = name;
-  document.getElementById('f-season-confirm').placeholder = name;
-  document.getElementById('f-season-confirm').focus();
-}
-
-function seasonBackStep1(){
-  document.getElementById('season-step-1').style.display='block';
-  document.getElementById('season-step-2').style.display='none';
-}
-
-function checkSeasonConfirm(){
-  const name = document.getElementById('f-season').value.trim();
-  const typed = document.getElementById('f-season-confirm').value.trim();
-  const btn = document.getElementById('season-confirm-btn');
-  if(typed === name){
-    btn.style.opacity='1';
-    btn.style.pointerEvents='auto';
-  } else {
-    btn.style.opacity='0.4';
-    btn.style.pointerEvents='none';
-  }
-}
-
-async function doSeasonSwitch(){
-  const newSeason = document.getElementById('f-season').value.trim();
-  if(!newSeason){ alert('Vul een seizoensnaam in'); return; }
-  const newId = newSeason.toLowerCase().replace(/[^a-z0-9]/g,'');
-  
-  setSync('Seizoen wisselen...');
-  
-  // 1. Use global currentSeasonId + derive its label from liveSections
-  const currentSeasonSection = liveSections.find(s=>s.id===currentSeasonId);
-  const currentSeasonLabel = currentSeasonSection ? currentSeasonSection.label : currentSeasonId;
-  
-  // Separate permanent cocktails (stay in batch forever) from seasonal ones
-  const permanentCocktails = liveBatch.filter(c=>c.permanent);
-  const seasonalCocktails = liveBatch.filter(c=>!c.permanent);
-  
-  // 2. Archive seasonal batch cocktails under CURRENT season (not new one)
-  const archivedCocktails = seasonalCocktails.map(c=>({
-    name: c.name,
-    ingredients: (c.ingredients||[]).map(ing=>({
-      name: ing.name,
-      amt: ing.ml + ' ' + (ing.unit||'ml')
-    })),
-    note: c.note||''
-  }));
-  
-  // Add archived cocktails to existing current season section, or create it
-  const existingCurrentSeason = liveSections.find(s=>s.id===currentSeasonId);
-  if(existingCurrentSeason){
-    existingCurrentSeason.cocktails = [...(existingCurrentSeason.cocktails||[]), ...archivedCocktails];
-  } else {
-    // Create current season section with archived cocktails
-    const currentSection = {id:currentSeasonId, label:currentSeasonLabel, cocktails:archivedCocktails};
-    const firstSeasonIdx = liveSections.findIndex(s=>s.id.startsWith('zomer')||s.id.startsWith('winter'));
-    if(firstSeasonIdx>=0) liveSections.splice(firstSeasonIdx,0,currentSection);
-    else liveSections.unshift(currentSection);
-  }
-  
-  // 3. Create NEW season section (empty - for new cocktails)
-  const newSection = {id:newId, label:newSeason, cocktails:[]};
-  // Insert as first season section (newest)
-  const firstSeasonIdx = liveSections.findIndex(s=>s.id.startsWith('zomer')||s.id.startsWith('winter'));
-  if(firstSeasonIdx>=0) liveSections.splice(firstSeasonIdx,0,newSection);
-  else liveSections.unshift(newSection);
-  
-  // 4. Update batch label to new season, keep permanent cocktails in batch
-  window._currentBatchLabel = 'Batch ' + newSeason;
-  currentSeasonId = newId;
-  liveBatch = permanentCocktails; // Pornstar martini and any other permanents stay
-  
-  // 5. Try DB
+// ========== DATA ==========
+async function loadFromSupabase() {
   try {
-    // Archive seasonal cocktails to current season in DB
-    if(archivedCocktails.length>0){
-      const archiveInserts = archivedCocktails.map((c,i)=>
-        sbInsert('recepten',{sectie:currentSeasonId,naam:c.name,data:c,volgorde:Date.now()+i})
-      );
-      await Promise.all(archiveInserts);
-    }
-    // Clear only non-permanent batch cocktails from DB
-    const batchRows = await sbGet('recepten','sectie=eq.batch');
-    if(batchRows){
-      const nonPermRows = batchRows.filter(r=>!r.data?.permanent);
-      await Promise.all(nonPermRows.map(r=>sbDelete('recepten',r.id)));
-    }
-    // Save currentSeasonId to DB so it survives reload
-    const existing = await sbGet('recepten','sectie=eq._meta&naam=eq.currentSeasonId');
-    if(existing && existing.length>0){
-      await sbUpdate('recepten', existing[0].id, {data:{value:newId}});
-    } else {
-      await sbInsert('recepten',{sectie:'_meta',naam:'currentSeasonId',data:{value:newId},volgorde:0});
-    }
-  } catch(e){ console.warn('DB not available for season switch'); }
-  
-  saveLocal();
-  setSync('Seizoen gewisseld ✓');
-  setTimeout(()=>setSync(''),2000);
-  closeModal('season-modal');
-  buildSidebar();
-  // Go to new empty season so user can start adding cocktails
-  showSection(newId);
-}
-
-// ─── IMPORT ──────────────────────────────────────────────────────────────────
-let importSectie = 'extra';
-
-function showImportModal(){
-  document.getElementById('import-text').value='';
-  document.getElementById('import-preview').innerHTML='';
-  document.getElementById('import-save-btn').style.display='none';
-  parsedImport=[];
-  importSectie = view==='batch'?'batch':view==='syrups'?'siropen':view;
-  buildSectiePills('import-sectie-pills', importSectie, (id,el)=>{
-    importSectie=id;
-    document.querySelectorAll('#import-sectie-pills .tab-pill').forEach(p=>p.classList.remove('active'));
-    el.classList.add('active');
-  });
-  document.getElementById('import-modal').classList.add('visible');
-}
-
-function parseImport(){
-  const text = document.getElementById('import-text').value.trim();
-  const lines = text.split('\n');
-  parsedImport = [];
-  let current = null;
-  
-  for(let line of lines){
-    line = line.trim();
-    if(!line) {
-      if(current) { parsedImport.push(current); current=null; }
-      continue;
-    }
-    const ingMatch = line.match(/^[-*•]?\s*([\d,.]+)\s*(ml|g|l|cl|dl)?\s+(.+)$/i);
-    const ingMatch2 = line.match(/^[-*•]?\s*(.+?)\s*[:—-]\s*([\d,.]+\s*(?:ml|g|l|cl)?.*)$/i);
-    
-    if(!current){
-      current = {name:line.replace(/^[-*•]/,'').trim(), ingredients:[], note:''};
-    } else if(ingMatch){
-      const amt = ingMatch[1]+(ingMatch[2]?' '+ingMatch[2]:'');
-      current.ingredients.push({name:ingMatch[3].trim(), amt:amt.trim()});
-    } else if(line.match(/^[-*•]/)){
-      const clean = line.replace(/^[-*•]/,'').trim();
-      const parts = clean.match(/^([\d,.]+\s*(?:ml|g|l)?)\s+(.+)$/i);
-      if(parts){ current.ingredients.push({name:parts[2].trim(), amt:parts[1].trim()}); }
-      else { current.ingredients.push({name:clean, amt:''}); }
-    } else {
-      if(current.ingredients.length>0){ current.note=(current.note+' '+line).trim(); }
+    const res = await fetch(SUPABASE_URL + '/rest/v1/recepten?select=*&order=volgorde', {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+    });
+    if (!res.ok) throw new Error(res.status);
+    const rows = await res.json();
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(rows));
+    processData(rows);
+    renderView(currentView);
+  } catch(e) {
+    console.warn('Supabase error:', e);
+    if (!Object.keys(allData).length) {
+      document.getElementById('content-area').innerHTML =
+        '<div style="color:var(--white-hint);padding:40px;text-align:center;font-family:DM Mono,monospace;">Verbinding mislukt. Controleer netwerk en herlaad.</div>';
     }
   }
-  if(current) parsedImport.push(current);
-  
-  if(parsedImport.length===0){
-    document.getElementById('import-preview').innerHTML='<p style="color:var(--white-hint);font-size:13px">Geen recepten herkend. Zorg dat elke recept begint met de naam en ingrediënten als "- 50 ml vodka".</p>';
-    return;
-  }
-  
-  let html='<div style="font-family:DM Mono,monospace;font-size:10px;color:var(--white-hint);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem">Herkende recepten:</div>';
-  parsedImport.forEach(r=>{
-    html+=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:.75rem 1rem;margin-bottom:.5rem">`;
-    html+=`<div style="font-family:Bebas Neue,sans-serif;font-size:16px;color:var(--gold)">${r.name}</div>`;
-    html+=r.ingredients.map(i=>`<div style="font-size:13px;color:var(--white-muted)">${i.name}${i.amt?' — '+i.amt:''}</div>`).join('');
-    html+=`</div>`;
-  });
-  document.getElementById('import-preview').innerHTML=html;
-  document.getElementById('import-save-btn').style.display='block';
 }
 
-async function saveImport(){
-  if(!parsedImport.length) return;
-  setSync('Importeren...');
-  const inserts = parsedImport.map((r,i)=>sbInsert('recepten', {sectie:importSectie, naam:r.name, data:r, volgorde:Date.now()+i}));
-  await Promise.all(inserts);
+function processData(rows) {
+  allData = {};
+  liveBatch = [];
+  for (const row of rows) {
+    if (!row.sectie || !row.data || row.sectie === '_meta') continue;
+    if (row.data._hidden) continue;
+    if (!allData[row.sectie]) allData[row.sectie] = [];
+    allData[row.sectie].push({ _rowid: row.id, _sectie: row.sectie, ...row.data });
+  }
+  // Bouw batch lijst: Pornstar eerst, dan DB batch rijen
+  const dbBatch = (allData['batch'] || []);
+  liveBatch = [PORNSTAR_PERMANENT, ...dbBatch];
+}
 
-  // Auto-generate batch entries if importing into current season
-  if(isNewestSeason(importSectie)){
-    const batchInserts = [];
-    parsedImport.forEach((r,i)=>{
-      const batchData = generateBatchFromCocktail(r);
-      if(batchData){
-        liveBatch.push(batchData);
-        batchInserts.push(sbInsert('recepten',{sectie:'batch',naam:batchData.name,data:batchData,volgorde:Date.now()+10000+i}));
+// ========== SIDEBAR ==========
+function buildSidebar() {
+  const nav = document.getElementById('nav-list');
+  nav.innerHTML = '';
+  let lastGroup = null;
+  let groupEl = null;
+
+  for (const sec of SECTION_ORDER) {
+    if (sec.group !== lastGroup) {
+      const lbl = document.createElement('div');
+      lbl.className = 'sidebar-label';
+      lbl.textContent = sec.group;
+      nav.appendChild(lbl);
+      lastGroup = sec.group;
+    }
+    const btn = document.createElement('button');
+    btn.className = 'nav-item' + (sec.type === 'batch' ? ' batch-item' : '');
+    btn.dataset.secid = sec.id;
+    btn.textContent = sec.label;
+    btn.onclick = () => { renderView(sec.id); closeSidebar(); };
+    nav.appendChild(btn);
+  }
+
+  // Footer: toevoegen knop
+  const sep = document.createElement('div');
+  sep.style.cssText = 'border-top:1px solid rgba(44,82,56,0.13);margin:1rem 0';
+  nav.appendChild(sep);
+  const addBtn = document.createElement('button');
+  addBtn.className = 'nav-item nav-add';
+  addBtn.textContent = '+ Toevoegen';
+  addBtn.onclick = () => showAddModal();
+  nav.appendChild(addBtn);
+}
+
+function setActiveNav(id) {
+  document.querySelectorAll('.nav-item[data-secid]').forEach(b => b.classList.remove('active'));
+  const b = document.querySelector('.nav-item[data-secid="' + id + '"]');
+  if (b) b.classList.add('active');
+}
+
+// ========== RENDER DISPATCHER ==========
+function renderView(id) {
+  currentView = id;
+  setActiveNav(id);
+  const content = document.getElementById('content-area');
+  const sec = SECTION_ORDER.find(s => s.id === id);
+  if (!sec) { content.innerHTML = '<div style="padding:40px;color:var(--white-hint);">Sectie niet gevonden.</div>'; return; }
+
+  if (id === 'batch')      renderBatch(content);
+  else if (id === 'acid')  renderAcid(content);
+  else if (sec.type === 'section') renderSection(id, sec.label, content);
+  else if (sec.type === 'losse')   renderLosse(id, sec.label, content);
+}
+
+// ========== BATCH ==========
+function renderBatch(content) {
+  let html = '<div class="batch-top">' +
+    '<div><div class="page-title">Batch Calculator</div><div class="page-sub">Winter 2026 &mdash; recepten &times;' + batchMult + '</div></div>' +
+    '<div class="scale-row"><label>Multiplier</label>' +
+    '<input type="number" value="' + batchMult + '" min="1" max="100" onchange="setBatchMult(this.value)"></div>' +
+    '</div><div class="batch-cards">';
+
+  for (const c of liveBatch) {
+    const mult = batchMult;
+    // Alleen ingredienten die in batch zitten (_batch !== false)
+    const ings = (c.ingredients || []).filter(i => i._batch !== false);
+    const totalMl = ings.reduce((s, i) => s + (parseFloat(i.ml) || 0), 0);
+
+    html += '<div class="batch-card"><div class="batch-card-name">' + esc(c.name || '') + '</div>';
+    if (c.note) html += '<div class="batch-card-note">' + esc(c.note) + '</div>';
+    html += '<div class="batch-card-base">Basis: ' + (c.base||10) + ' glazen &nbsp;|&nbsp; Totaal: ' + Math.round(totalMl * mult) + ' ml</div>';
+    html += '<ul class="batch-ing">';
+    for (const i of ings) {
+      let display;
+      if (i.unit && i.unit !== 'ml') {
+        display = Math.round((parseFloat(i.amt) || parseFloat(i.ml) || 0) * mult) + ' ' + i.unit;
+      } else {
+        display = Math.round((parseFloat(i.ml) || 0) * mult) + ' ml';
       }
-    });
-    if(batchInserts.length>0){
-      await Promise.all(batchInserts);
-      showBatchGeneratedNotice(parsedImport.map(r=>r.name).join(', '));
+      html += '<li><span>' + esc(i.name) + '</span><span class="ml">' + display + '</span></li>';
     }
+    html += '</ul>';
+    if (!c.permanent) {
+      const rid = c._rowid || '';
+      html += '<div style="margin-top:8px;display:flex;gap:6px;">' +
+        '<button class="btn-sm" onclick="openEdit(\'' + rid + '\',\'batch\')">&#9999; Bewerken</button>' +
+        '<button class="btn-sm danger" onclick="hideRecept(\'' + rid + '\')">&#128465;</button>' +
+        '</div>';
+    }
+    html += '</div>';
   }
 
-  setSync('Geïmporteerd ✓');
-  setTimeout(()=>setSync(''),2000);
-  closeModal('import-modal');
-  const rows = await sbGet('recepten');
-  if(rows){ loadFromDB(rows); saveLocal(); buildSidebar(); rerender(); }
+  html += '</div>';
+  content.innerHTML = html;
 }
 
-function closeModal(id){ document.getElementById(id).classList.remove('visible'); }
+function setBatchMult(v) {
+  batchMult = Math.max(1, parseInt(v) || 10);
+  renderBatch(document.getElementById('content-area'));
+}
 
-// ─── MEPLIJST ────────────────────────────────────────────────────────────────
+// ========== SECTION ==========
+function renderSection(id, label, content) {
+  const items = (allData[id] || []);
+  let html = '<div class="page-title">' + esc(label) + '</div><div class="page-sub">' + items.length + ' cocktails</div>';
+  html += '<div class="cards-grid">';
 
-// Default meplijst items (can be extended)
-const MEP_CATEGORIES = [
+  for (const c of items) {
+    const rid = c._rowid || '';
+    html += '<div class="card"><div class="card-name">' + esc(c.name || '') + '</div>';
+    if (c.note) html += '<div class="card-note">' + esc(c.note) + '</div>';
+    html += '<ul class="card-ing">';
+    for (const ing of (c.ingredients || [])) {
+      html += '<li><span>' + esc(ing.name) + '</span><span class="amt">' + esc(ing.amt || '') + '</span></li>';
+    }
+    html += '</ul><div class="card-actions">' +
+      '<button class="btn-sm" onclick="openEdit(\'' + rid + '\',\'section\')">&#9999; Bewerken</button>' +
+      '<button class="btn-sm danger" onclick="hideRecept(\'' + rid + '\')">&#128465;</button>' +
+      '</div></div>';
+  }
+
+  html += '<button class="btn-add" onclick="showAddModal(\'' + id + '\',\'section\')">' +
+    '<span style="font-size:20px;">+</span> Cocktail toevoegen</button></div>';
+  content.innerHTML = html;
+}
+
+// ========== LOSSE ==========
+function renderLosse(id, label, content) {
+  const items = (allData[id] || []);
+  let html = '<div class="page-title">' + esc(label) + '</div><div class="page-sub" style="margin-bottom:1.25rem;">' + items.length + ' recepten</div>';
+
+  for (const c of items) {
+    const rid = c._rowid || '';
+    const steps = c.steps || [];
+    html += '<div class="recept-card"><h3>' + esc(c.name || '') + '</h3>';
+    if (c.supplies) {
+      html += '<div class="recept-supplies"><strong style="color:var(--white-muted);">Benodigdheden:</strong> ' + esc(c.supplies) + '</div>';
+    }
+    if (steps.length) {
+      html += '<ol class="recept-steps">';
+      for (const s of steps) html += '<li>' + esc(s) + '</li>';
+      html += '</ol>';
+    }
+    html += '<div style="margin-top:10px;display:flex;gap:6px;">' +
+      '<button class="btn-sm" onclick="openEdit(\'' + rid + '\',\'losse\')">&#9999; Bewerken</button>' +
+      '<button class="btn-sm danger" onclick="hideRecept(\'' + rid + '\')">&#128465;</button>' +
+      '</div></div>';
+  }
+
+  html += '<button class="btn-add" onclick="showAddModal(\'' + id + '\',\'losse\')" style="width:100%;margin-top:4px;">' +
+    '<span style="font-size:20px;">+</span> Recept toevoegen</button>';
+  content.innerHTML = html;
+}
+
+// ========== ACID ==========
+const ACID_JUICES = [
   {
-    label: "Garnituren snijden / drogen",
-    items: ["Citroenen","Limoenen","Sinaasappels","Gember","Passievrucht","Ananas (drogen)","Citroen (drogen)","Limoen (drogen)","Grapefruit (drogen)","Peer (drogen)"]
+    id:'limoen', name:'Limoen acid',
+    citricFactor:0.66, malicFactor:0.33, waterFactor:16.66,
+    note:'Bestellen: brouwland.com - Appelzuur (malic acid). Vacuumeer per 700 ml in de vriezer en sticker!',
+    steps:[
+      'Schil limoenen met een dunschiller, zo min mogelijk wit (pith/merg).',
+      'Doe de schillen in een Chinees bakje (grote batch? Gebruik een schoenendoos).',
+      'Weeg de schillen nauwkeurig af op de espresso weegschaal.',
+      'Voeg het citroenzuur en appelzuur toe aan de schillen in het bakje.',
+      'Zet een timer op 1 uur 45 min (max 2 uur). Schud regelmatig - de zuren trekken vocht uit de schillen (oleo citrate).',
+      'Pers de geschilde limoenen en bewaar het sap.',
+      'Zet 500 ml van het totale water apart, bewaar de rest.',
+      'Blend de blender schoon met kraanwater en gooi weg. Gebruik NIET de gereserveerde 500 ml.',
+      'Doe schillen + zuren in de blender. Was het bakje schoon met een deel van de 500 ml en voeg ook de overige 500 ml toe.',
+      'Blend ca. 10 seconden zodat schillen in kleine stukken zijn - niet te lang, anders te fijn om te zeven.',
+      'Leg grote zeef op de maatbeker. Schenk het geblende mengsel door de zeef bij het overige water.',
+      'Gebruik het limoensap om de blender schoon te maken, schenk ook dit door de zeef.',
+      'Gebruik een finestrainer van de bar om de limoen acid nog eens over te schenken - haalt laatste pulp eruit.',
+      'Vacuumeer per 700 ml, vries in en sticker!'
+    ]
   },
   {
-    label: "Cocktails batchen",
-    items: [] // filled dynamically from liveBatch
-  },
-  {
-    label: "Siropen & Infusies",
-    items: ["Rabarber aardbei cordial","Thai basil infused Hendricks","Peersiroop","Passievruchtsiroop","Gembersiroop","Limoen acid","Citroen acid"]
-  },
-  {
-    label: "Overig",
-    items: ["IJs zakken voor in vriezer"]
+    id:'citroen', name:'Citroen acid',
+    citricFactor:1.0, malicFactor:0, waterFactor:16.66,
+    note:'Bestellen: naturalspices.nl - Citroenzuur E330. Vacuumeer per 700 ml in de vriezer en sticker!',
+    steps:[
+      'Schil citroenen met een dunschiller, zo min mogelijk wit (pith/merg).',
+      'Doe de schillen in een Chinees bakje (grote batch? Gebruik een schoenendoos).',
+      'Weeg de schillen nauwkeurig af op de espresso weegschaal.',
+      'Voeg het citroenzuur toe aan de schillen in het bakje.',
+      'Zet een timer op 1 uur 45 min (max 2 uur). Schud regelmatig - de zuren trekken vocht uit de schillen (oleo citrate).',
+      'Pers de geschilde citroenen en bewaar het sap.',
+      'Zet 500 ml van het totale water apart, bewaar de rest.',
+      'Blend de blender schoon met kraanwater en gooi weg. Gebruik NIET de gereserveerde 500 ml.',
+      'Doe schillen + zuren in de blender. Was het bakje schoon met een deel van de 500 ml en voeg ook de overige 500 ml toe.',
+      'Blend ca. 10 seconden zodat schillen in kleine stukken zijn - niet te lang, anders te fijn om te zeven.',
+      'Leg grote zeef op de maatbeker. Schenk het geblende mengsel door de zeef bij het overige water.',
+      'Gebruik het citroensap om de blender schoon te maken, schenk ook dit door de zeef.',
+      'Gebruik een finestrainer van de bar om de citroen acid nog eens over te schenken - haalt laatste pulp eruit.',
+      'Vacuumeer per 700 ml, vries in en sticker!'
+    ]
   }
 ];
+let acidIdx = 0;
+let acidShellWeight = 100;
 
-const DAYS = ['Ma','Di','Wo','Do','Vr','Za','Zo'];
-const DAY_OPTIONS = ['','M','C','Uit','B','AFM'];
-const DAY_COLORS = {'M':'rgba(200,160,32,0.3)','C':'rgba(90,200,90,0.25)','Uit':'rgba(90,160,220,0.25)','B':'rgba(220,90,90,0.25)','AFM':'rgba(160,90,220,0.25)'};
-
-let mepState = {}; // {week: 'YYYY-WW', items: {itemKey: {done, note}}}
-
-function getWeekKey(){
-  const d = new Date();
-  const jan1 = new Date(d.getFullYear(), 0, 1);
-  const week = Math.ceil(((d - jan1) / 86400000 + jan1.getDay() + 1) / 7);
-  return d.getFullYear() + '-W' + String(week).padStart(2,'0');
+function renderAcid(content) {
+  const cards = ACID_JUICES.map((j,i) =>
+    `<div class="acid-card${i===acidIdx?' active':''}" onclick="selectAcid(${i})">`+
+    `<div class="acid-card-name">${j.name}</div>`+
+    `<div class="acid-card-meta">Acid calculator</div></div>`
+  ).join('');
+  content.innerHTML =
+    `<div class="page-title">Acid Calculator</div>`+
+    `<div class="page-sub" style="margin-bottom:1.25rem;">Citroen / Limoen acids &mdash; vul schilgewicht in</div>`+
+    `<div class="acid-selector">${cards}</div>`+
+    `<div class="acid-detail" id="acid-detail"></div>`;
+  drawAcidDetail();
 }
 
-function getWeekLabel(){
-  const d = new Date();
-  const monday = new Date(d);
-  monday.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  const sunday = new Date(monday);
-  sunday.setDate(monday.getDate() + 6);
-  const fmt = dt => dt.getDate() + ' ' + ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'][dt.getMonth()];
-  return fmt(monday) + ' – ' + fmt(sunday) + ' ' + d.getFullYear();
+function selectAcid(i) {
+  acidIdx = i;
+  acidShellWeight = 100;
+  document.querySelectorAll('.acid-card').forEach((c,n) => c.classList.toggle('active', n===i));
+  drawAcidDetail();
 }
 
-async function loadMepState(){
-  const week = getWeekKey();
-  // Try localStorage first
-  const stored = localStorage.getItem('casachow_mep_' + week);
-  if(stored){ try{ mepState = JSON.parse(stored); return; }catch(e){} }
-  // Try Supabase
-  try{
-    const rows = await sbGet('meplijst', 'week=eq.' + week);
-    if(rows && rows.length > 0){
-      mepState = {week, items: rows[0].data || {}};
-    } else {
-      mepState = {week, items: {}};
-    }
-  } catch(e){
-    mepState = {week, items: {}};
+function drawAcidDetail() {
+  const j = ACID_JUICES[acidIdx];
+  const w = acidShellWeight;
+  const citric = Math.round(w * j.citricFactor * 10) / 10;
+  const malic  = j.malicFactor > 0 ? Math.round(w * j.malicFactor * 10) / 10 : 0;
+  const waterTotal = Math.round(w * j.waterFactor);
+  const water500   = Math.min(500, waterTotal);
+  const waterRest  = Math.max(0, waterTotal - 500);
+  const fml = ml => ml >= 1000 ? (ml/1000).toFixed(1)+' L' : ml+' ml';
+
+  document.getElementById('acid-detail').innerHTML =
+    `<div class="acid-detail-title">${j.name}</div>`+
+    `<div class="acid-input-row">`+
+      `<label>Gewicht schillen</label>`+
+      `<input type="number" min="1" step="1" value="${w}" oninput="updateAcid(this.value)">`+
+      `<span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--white-hint)">gram</span>`+
+    `</div>`+
+    `<div class="acid-section-title">Zuren</div>`+
+    `<div class="acid-output-row">`+
+      `<div class="acid-output"><label>Citroenzuur (citric acid)</label><div class="val" id="j-citric">${citric} g</div></div>`+
+      (j.malicFactor > 0 ? `<div class="acid-output"><label>Appelzuur (malic acid)</label><div class="val" id="j-malic">${malic} g</div></div>` : '')+
+    `</div>`+
+    `<div class="acid-section-title">Water</div>`+
+    `<div class="acid-water-block">`+
+      `<div class="acid-water-label-row"><span>Verdeling totaal water</span><span class="acid-water-total" id="j-water">Totaal: ${fml(waterTotal)}</span></div>`+
+      `<div class="acid-water-bar">`+
+        `<div class="acid-water-seg a"><span class="w-lbl">Bij schillen (blender)</span><span class="w-amt" id="j-w-blend">${fml(water500)}</span></div>`+
+        `<div class="acid-water-seg b"><span class="w-lbl">Overig water</span><span class="w-amt" id="j-w-rest">${fml(waterRest)}</span></div>`+
+      `</div>`+
+      `<div class="acid-water-note">Zet 500 ml apart voor de blender. De rest gaat in de maatbeker waar je doorheen zeeft.</div>`+
+    `</div>`+
+    `<div class="acid-section-title">Werkwijze</div>`+
+    `<ol class="acid-steps">${j.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`+
+    `<div class="acid-note">${j.note}</div>`;
+}
+
+function updateAcid(val) {
+  const w = parseFloat(val);
+  if (isNaN(w) || w <= 0) return;
+  acidShellWeight = w;
+  const j = ACID_JUICES[acidIdx];
+  const citric = Math.round(w * j.citricFactor * 10) / 10;
+  const malic  = j.malicFactor > 0 ? Math.round(w * j.malicFactor * 10) / 10 : 0;
+  const waterTotal = Math.round(w * j.waterFactor);
+  const water500   = Math.min(500, waterTotal);
+  const waterRest  = Math.max(0, waterTotal - 500);
+  const fml = ml => ml >= 1000 ? (ml/1000).toFixed(1)+' L' : ml+' ml';
+  const g = id => document.getElementById(id);
+  if (g('j-citric')) g('j-citric').textContent = citric + ' g';
+  if (g('j-malic'))  g('j-malic').textContent  = malic  + ' g';
+  if (g('j-water'))  g('j-water').textContent  = 'Totaal: ' + fml(waterTotal);
+  if (g('j-w-blend')) g('j-w-blend').textContent = fml(water500);
+  if (g('j-w-rest'))  g('j-w-rest').textContent  = fml(waterRest);
+}
+
+// ========== MODAL OPEN ==========
+function showAddModal(sectionId, type) {
+  currentEditId = null;
+  currentEditType = type || 'section';
+  resetModal('Recept toevoegen', sectionId || currentView, currentEditType, null);
+  openModal();
+}
+
+function openEdit(rowId, type) {
+  if (!rowId) return;
+  let found = null;
+  let foundSectie = null;
+  for (const [sec, rows] of Object.entries(allData)) {
+    const item = rows.find(r => r._rowid === rowId);
+    if (item) { found = item; foundSectie = sec; break; }
   }
-  saveMepState();
+  if (!found) { showToast('Recept niet gevonden'); return; }
+
+  currentEditId = rowId;
+  currentEditType = type;
+  resetModal('Bewerken', foundSectie, type, found);
+  openModal();
 }
 
-function saveMepState(){
-  localStorage.setItem('casachow_mep_' + mepState.week, JSON.stringify(mepState));
-  // Sync to Supabase
-  sbGet('recepten','sectie=eq.meplijst').then(rows => {
-    const weekRow = rows ? rows.find(r => r.naam === mepState.week) : null;
-    if(weekRow){
-      sbUpdate('recepten', weekRow.id, {data: mepState.items}).catch(()=>{});
-    } else {
-      sbInsert('recepten', {sectie:'meplijst', naam:mepState.week, data:mepState.items, volgorde:0}).catch(()=>{});
-    }
-  }).catch(()=>{});
+function resetModal(title, sectie, type, item) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('f-naam').value = item ? (item.name || '') : '';
+  document.getElementById('f-note').value = item ? (item.note || '') : '';
+  document.getElementById('f-type').value = type;
+  document.getElementById('f-base') && (document.getElementById('f-base').value = item ? (item.base || 10) : 10);
+
+  // Vul sectie-dropdown
+  const sel = document.getElementById('f-sectie');
+  sel.innerHTML = '';
+  for (const s of SECTION_ORDER) {
+    if (s.type === 'acid') continue;
+    const o = document.createElement('option');
+    o.value = s.id; o.textContent = s.label;
+    if (s.id === sectie) o.selected = true;
+    sel.appendChild(o);
+  }
+
+  updateModalFields();
+
+  // Reset rows
+  document.getElementById('ing-section-rows').innerHTML = '';
+  document.getElementById('ing-batch-rows').innerHTML = '';
+  if (document.getElementById('f-supplies')) document.getElementById('f-supplies').value = item ? (item.supplies || '') : '';
+  if (document.getElementById('f-steps')) document.getElementById('f-steps').value = item ? (item.steps || []).join('\n') : '';
+
+  if (type === 'section') {
+    const ings = item ? (item.ingredients || []) : [];
+    if (ings.length) ings.forEach(i => addIngRow('section', i));
+    else addIngRow('section', null);
+  } else if (type === 'batch') {
+    const ings = item ? (item.ingredients || []) : [];
+    if (ings.length) ings.forEach(i => addIngRow('batch', i));
+    else addIngRow('batch', null);
+  }
 }
 
-function toggleMepItem(key, day, currentVal){
-  if(!mepState.items) mepState.items = {};
-  if(!mepState.items[key]) mepState.items[key] = {};
-  // Cycle through options
-  const idx = DAY_OPTIONS.indexOf(currentVal);
-  const next = DAY_OPTIONS[(idx + 1) % DAY_OPTIONS.length];
-  if(next === '') {
-    delete mepState.items[key][day];
-    if(Object.keys(mepState.items[key]).length === 0) delete mepState.items[key];
+function updateModalFields() {
+  const type = document.getElementById('f-type').value;
+  currentEditType = type;
+  document.getElementById('ing-section-wrap').style.display = type === 'section' ? '' : 'none';
+  document.getElementById('ing-batch-wrap').style.display  = type === 'batch'   ? '' : 'none';
+  document.getElementById('ing-losse-wrap').style.display  = type === 'losse'   ? '' : 'none';
+}
+
+function openModal()  { document.getElementById('modal-bg').classList.add('open'); }
+function closeModal() { document.getElementById('modal-bg').classList.remove('open'); currentEditId = null; }
+
+document.getElementById('modal-close-btn').onclick  = closeModal;
+document.getElementById('modal-cancel-btn').onclick = closeModal;
+document.getElementById('modal-bg').onclick = e => { if (e.target === e.currentTarget) closeModal(); };
+
+// ========== ADD INGREDIENT ROW ==========
+function addIngRow(type, ing) {
+  const container = document.getElementById(type === 'section' ? 'ing-section-rows' : 'ing-batch-rows');
+  const row = document.createElement('div');
+
+  if (type === 'section') {
+    row.className = 'ing-row section-row';
+    const inBatch = ing ? (ing._batch !== false) : true;
+    row.innerHTML =
+      '<input type="text" class="ing-name" placeholder="Ingredient" value="' + escA(ing ? ing.name||'' : '') + '">' +
+      '<input type="text" class="ing-amt" placeholder="45" value="' + escA(ing ? ing.amt||'' : '') + '">' +
+      '<input type="text" class="ing-unit" placeholder="ml" value="' + escA(ing ? ing.unit||'' : '') + '">' +
+      '<button class="del-btn" onclick="this.parentElement.remove()" type="button">&times;</button>' +
+      '<input type="checkbox" class="ing-batch-cb" title="In batch calculator" ' + (inBatch ? 'checked' : '') + '>';
   } else {
-    mepState.items[key][day] = next;
+    row.className = 'ing-row batch-row';
+    row.innerHTML =
+      '<input type="text" class="ing-name" placeholder="Ingredient" value="' + escA(ing ? ing.name||'' : '') + '">' +
+      '<input type="number" class="ing-ml" placeholder="45" value="' + escA(ing ? ing.ml||'' : '') + '">' +
+      '<input type="text" class="ing-unit" placeholder="ml" value="' + escA(ing ? (ing.unit||'ml') : 'ml') + '">' +
+      '<button class="del-btn" onclick="this.parentElement.remove()" type="button">&times;</button>';
   }
-  saveMepState();
-  renderMeplijst();
+  container.appendChild(row);
 }
 
-function resetMeplijst(){
-  if(!confirm('Nieuwe week starten? Dit wist alle vinkjes.')) return;
-  mepState = {week: getWeekKey(), items: {}};
-  saveMepState();
-  renderMeplijst();
-}
+// ========== SAVE ==========
+async function saveRecept() {
+  const naam  = document.getElementById('f-naam').value.trim();
+  const note  = document.getElementById('f-note').value.trim();
+  const type  = document.getElementById('f-type').value;
+  const sectie = document.getElementById('f-sectie').value;
+  if (!naam) { showToast('Naam is verplicht'); return; }
 
-function getMepCustomItems(){
-  // Get custom items from localStorage
-  try{ return JSON.parse(localStorage.getItem('casachow_mep_custom') || '{}'); }
-  catch(e){ return {}; }
-}
+  let data = { name: naam };
+  if (note) data.note = note;
 
-function saveMepCustomItems(custom){
-  localStorage.setItem('casachow_mep_custom', JSON.stringify(custom));
-  // Sync to Supabase
-  sbGet('recepten','sectie=eq.mep_custom').then(rows => {
-    if(rows && rows.length > 0){
-      sbUpdate('recepten', rows[0].id, {data: custom}).catch(()=>{});
-    } else {
-      sbInsert('recepten', {sectie:'mep_custom', naam:'custom', data:custom, volgorde:0}).catch(()=>{});
-    }
-  }).catch(()=>{});
-}
-
-function addMepItem(catLabel){
-  const name = prompt('Naam van het nieuwe item:');
-  if(!name || !name.trim()) return;
-  const custom = getMepCustomItems();
-  if(!custom[catLabel]) custom[catLabel] = [];
-  if(!custom[catLabel].includes(name.trim())) custom[catLabel].push(name.trim());
-  saveMepCustomItems(custom);
-  renderMeplijst();
-}
-
-function deleteMepItem(catLabel, itemName){
-  if(!confirm('"' + itemName + '" verwijderen uit de meplijst?')) return;
-  const custom = getMepCustomItems();
-  // Mark as deleted
-  if(!custom['__deleted__']) custom['__deleted__'] = [];
-  if(!custom['__deleted__'].includes(catLabel + '::' + itemName)){
-    custom['__deleted__'].push(catLabel + '::' + itemName);
-  }
-  // Also remove from custom additions if present
-  if(custom[catLabel]) custom[catLabel] = custom[catLabel].filter(i => i !== itemName);
-  saveMepCustomItems(custom);
-  renderMeplijst();
-}
-
-function showMeplijst(){ 
-  view='meplijst'; 
-  buildSidebar(); 
-  renderMeplijst(); 
-  closeSidebar();
-  // Always refresh from Supabase when opening
-  loadMepState().then(() => renderMeplijst());
-}
-
-function renderMeplijst(){
-  const cats = MEP_CATEGORIES.map(c => ({...c, items: [...c.items]}));
-  const batchCat = cats.find(c => c.label === 'Cocktails batchen');
-  if(batchCat) batchCat.items = liveBatch.map(b => b.name);
-  if(!mepState.items) mepState.items = {};
-  
-  // Apply custom items (additions and deletions)
-  const custom = getMepCustomItems();
-  const deleted = custom['__deleted__'] || [];
-  cats.forEach(cat => {
-    // Add custom items
-    if(custom[cat.label]) custom[cat.label].forEach(item => { if(!cat.items.includes(item)) cat.items.push(item); });
-    // Remove deleted items
-    cat.items = cat.items.filter(item => !deleted.includes(cat.label + '::' + item));
-  });
-
-  let html = `<div class="page-title">Meplijst</div>`;
-  html += `<div class="mep-week">${getWeekLabel()}</div>`;
-  
-  // Header row with days
-  html += `<div style="overflow-x:auto">`;
-  html += `<table style="width:100%;border-collapse:collapse;min-width:520px">`;
-  html += `<thead><tr>`;
-  html += `<th style="text-align:left;font-family:DM Mono,monospace;font-size:10px;color:var(--white-hint);font-weight:400;padding:0 0 8px;letter-spacing:.08em;text-transform:uppercase">Item</th>`;
-  DAYS.forEach(d => {
-    html += `<th style="font-family:DM Mono,monospace;font-size:10px;color:var(--white-hint);font-weight:400;padding:0 4px 8px;letter-spacing:.06em;text-align:center;min-width:36px">${d}</th>`;
-  });
-  html += `</tr></thead><tbody>`;
-
-  cats.forEach(cat => {
-    if(cat.items.length === 0) return;
-    // Category header row
-    const addBtn = editMode ? `<button onclick="addMepItem('${cat.label.replace(/'/g,"\'")}')" style="background:none;border:1px dashed rgba(200,160,32,0.4);border-radius:4px;color:var(--gold);font-size:11px;padding:2px 8px;cursor:pointer;margin-left:8px;vertical-align:middle">+</button>` : '';
-    html += `<tr><td colspan="8" style="font-family:Bebas Neue,sans-serif;font-size:13px;color:var(--gold);letter-spacing:.12em;padding:14px 0 4px;opacity:.7">${cat.label}${addBtn}</td></tr>`;
-    
-    cat.items.forEach(item => {
-      const itemData = mepState.items[item] || {};
-      const delBtn = editMode ? `<button onclick="deleteMepItem('${cat.label.replace(/'/g,"\'")}','${item.replace(/'/g,"\'")}');event.stopPropagation()" style="background:none;border:none;color:rgba(255,80,80,0.5);cursor:pointer;font-size:14px;padding:0 4px;vertical-align:middle">&times;</button>` : '';
-      html += `<tr>`;
-      html += `<td style="font-size:13px;color:var(--white);padding:5px 0;border-bottom:1px solid var(--border)">${item}${delBtn}</td>`;
-      DAYS.forEach(day => {
-        const val = itemData[day] || '';
-        const bg = val ? DAY_COLORS[val] || 'rgba(255,255,255,0.1)' : 'transparent';
-        html += `<td style="text-align:center;padding:3px 2px;border-bottom:1px solid var(--border)">`;
-        html += `<button onclick="toggleMepItem('${item.replace(/'/g,"\'")}','${day}','${val}')" ` +
-          `style="background:${bg};border:1px solid ${val?'rgba(255,255,255,0.2)':'var(--border)'};border-radius:4px;` +
-          `color:var(--white);font-family:DM Mono,monospace;font-size:10px;padding:3px 2px;cursor:pointer;` +
-          `width:32px;min-height:24px;transition:background .1s;line-height:1">${val||'&nbsp;'}</button>`;
-        html += `</td>`;
-      });
-      html += `</tr>`;
+  if (type === 'section') {
+    const ings = [];
+    document.querySelectorAll('#ing-section-rows .ing-row').forEach(row => {
+      const name = row.querySelector('.ing-name').value.trim();
+      if (!name) return;
+      const amt  = row.querySelector('.ing-amt').value.trim();
+      const unit = row.querySelector('.ing-unit').value.trim();
+      const inBatch = row.querySelector('.ing-batch-cb').checked;
+      const ing = { name, amt };
+      if (unit) ing.unit = unit;
+      if (!inBatch) ing._batch = false;
+      ings.push(ing);
     });
-  });
+    data.ingredients = ings;
 
-  html += `</tbody></table></div>`;
-  
-  // Legend
-  html += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border)">`;
-  const legend = {M:'Maken',C:'Checken',Uit:'Uithalen',B:'Bestellen',AFM:'Afmaken'};
-  Object.entries(legend).forEach(([k,v]) => {
-    html += `<div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--white-muted)">`;
-    html += `<span style="background:${DAY_COLORS[k]};border:1px solid rgba(255,255,255,0.2);border-radius:3px;padding:1px 5px;font-family:DM Mono,monospace;font-size:10px;color:var(--white)">${k}</span>${v}`;
-    html += `</div>`;
-  });
-  html += `</div>`;
-  
-  html += `<div style="margin-top:1rem"><button class="mep-reset-btn" onclick="resetMeplijst()">Nieuwe week starten</button></div>`;
+  } else if (type === 'batch') {
+    const base = parseInt(document.getElementById('f-base').value) || 10;
+    const ings = [];
+    document.querySelectorAll('#ing-batch-rows .ing-row').forEach(row => {
+      const name = row.querySelector('.ing-name').value.trim();
+      if (!name) return;
+      const ml   = parseFloat(row.querySelector('.ing-ml').value) || 0;
+      const unit = row.querySelector('.ing-unit').value.trim() || 'ml';
+      ings.push({ name, ml, unit });
+    });
+    data.ingredients = ings;
+    data.base = base;
 
-  document.getElementById('main').innerHTML = html;
+  } else {
+    data.supplies = document.getElementById('f-supplies').value.trim();
+    data.steps = document.getElementById('f-steps').value.split('\n').map(s => s.trim()).filter(Boolean);
+  }
+
+  const payload = { naam, sectie, data };
+  let res;
+  try {
+    if (currentEditId) {
+      res = await fetch(SUPABASE_URL + '/rest/v1/recepten?id=eq.' + currentEditId, {
+        method: 'PATCH',
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify(payload)
+      });
+    } else {
+      payload.volgorde = 99;
+      res = await fetch(SUPABASE_URL + '/rest/v1/recepten', {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify(payload)
+      });
+    }
+    if (res.status === 401 || res.status === 403) {
+      showToast('Geen schrijfrechten — vraag beheerder', 4000);
+    } else if (!res.ok) {
+      showToast('Fout ' + res.status + ' bij opslaan', 4000);
+    } else {
+      showToast('Opgeslagen!');
+      closeModal();
+      await loadFromSupabase();
+    }
+  } catch(e) {
+    showToast('Netwerkfout: ' + e.message, 4000);
+  }
 }
 
-// ─── START ───────────────────────────────────────────────────────────────────
-// Reset local storage if ?reset=1 in URL (emergency reset)
-if(window.location.search.includes('reset=1')){
-  localStorage.removeItem('casachow_data');
-  window._currentBatchLabel = 'Batch calculator';
-  alert('Lokale opslag gereset. Pagina wordt herladen.');
-  window.location.href = window.location.pathname;
+// ========== HIDE ==========
+async function hideRecept(rowId) {
+  if (!rowId || !confirm('Verwijderen?')) return;
+  try {
+    const r1 = await fetch(SUPABASE_URL + '/rest/v1/recepten?id=eq.' + rowId + '&select=data', {
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+    });
+    const rows = await r1.json();
+    if (!rows.length) return;
+    const newData = Object.assign({}, rows[0].data, { _hidden: true });
+    const r2 = await fetch(SUPABASE_URL + '/rest/v1/recepten?id=eq.' + rowId, {
+      method: 'PATCH',
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ data: newData })
+    });
+    if (r2.status === 401 || r2.status === 403) { showToast('Geen schrijfrechten'); return; }
+    if (!r2.ok) { showToast('Fout ' + r2.status); return; }
+    showToast('Verwijderd');
+    await loadFromSupabase();
+  } catch(e) {
+    showToast('Fout: ' + e.message);
+  }
 }
+
+// ========== UTILS ==========
+function esc(s)  { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function escA(s) { return String(s||'').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+let _toastTimer;
+function showToast(msg, ms) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.remove('show'), ms || 2500);
+}
+
+// ========== SIDEBAR TOGGLE ==========
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebar-overlay');
+  const btn = document.getElementById('burger-btn');
+  const open = sb.classList.toggle('open');
+  btn.classList.toggle('open', open);
+  ov.classList.toggle('visible', open);
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('visible');
+  document.getElementById('burger-btn').classList.remove('open');
+}
+
+// ========== START ==========
 init();
 </script>
 </body>
