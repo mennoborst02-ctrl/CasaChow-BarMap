@@ -173,6 +173,21 @@
   .add-ing-btn{padding:6px;background:none;border:1px dashed var(--border2);border-radius:var(--radius);color:var(--white-hint);font-size:12px;cursor:pointer;width:100%;margin-top:4px;transition:all .15s}
   .add-ing-btn:hover{border-color:var(--gold);color:var(--gold)}
 
+  /* PASSWORD MODAL */
+  .pw-modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:500;align-items:center;justify-content:center}
+  .pw-modal-bg.open{display:flex}
+  .pw-modal{background:var(--green);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:2rem;width:90vw;max-width:360px;text-align:center}
+  .pw-modal h3{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--gold);letter-spacing:.08em;margin-bottom:.4rem}
+  .pw-modal p{font-size:12px;color:var(--white-hint);margin-bottom:1.25rem;font-family:'DM Mono',monospace}
+  .pw-input{width:100%;padding:10px 14px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--white);font-size:16px;font-family:'DM Mono',monospace;outline:none;text-align:center;letter-spacing:.12em;margin-bottom:.75rem}
+  .pw-input:focus{border-color:var(--gold)}
+  .pw-error{color:var(--red);font-size:12px;font-family:'DM Mono',monospace;min-height:16px;margin-bottom:.5rem}
+  .pw-btn{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.06em;padding:9px 28px;background:var(--gold);color:var(--green-dark);border:none;border-radius:var(--radius);cursor:pointer;width:100%}
+  .pw-btn:hover{opacity:.85}
+  .lock-btn{background:none;border:1px solid var(--border2);border-radius:var(--radius);color:var(--white-hint);font-size:12px;padding:4px 10px;cursor:pointer;font-family:'DM Mono',monospace;margin-left:auto;transition:all .15s;white-space:nowrap}
+  .lock-btn:hover{border-color:var(--gold);color:var(--gold)}
+  .lock-btn.unlocked{border-color:var(--gold);color:var(--gold)}
+
   /* TOAST */
   #toast{position:fixed;bottom:24px;right:24px;background:var(--green-dark);border:1px solid var(--gold);border-radius:var(--radius);padding:10px 16px;color:var(--white);font-size:13px;z-index:400;opacity:0;transition:opacity .3s;pointer-events:none;font-family:'DM Mono',monospace}
   #toast.show{opacity:1}
@@ -220,6 +235,7 @@
     <div class="header-brand">Barmap</div>
     <div class="header-sub">Casa Chow</div>
   </div>
+  <button id="lock-toggle-btn" class="lock-btn" onclick="openPwModal()">🔒 Bewerken</button>
   <button class="burger-btn" id="burger-btn" onclick="toggleSidebar()" aria-label="Menu">
     <span></span><span></span><span></span>
   </button>
@@ -314,13 +330,25 @@
   </div>
 </div>
 
+<!-- PASSWORD MODAL -->
+<div class="pw-modal-bg" id="pw-modal-bg" onclick="pwBgClick(event)">
+  <div class="pw-modal">
+    <h3>🔒 Bewerk modus</h3>
+    <p>Voer het wachtwoord in om recepten te bewerken of toe te voegen.</p>
+    <input class="pw-input" id="pw-input" type="password" placeholder="Wachtwoord" autocomplete="off" onkeydown="if(event.key==='Enter')pwSubmit()">
+    <div class="pw-error" id="pw-error"></div>
+    <button class="pw-btn" onclick="pwSubmit()">Ontgrendelen</button>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
 // ========== CONFIG ==========
 const SUPABASE_URL = 'https://jncwhwimflkmsizacamt.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImluY3dod2ltZmxrbXNpemFjYW10Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzM5MjI1NzUsImV4cCI6MjA0OTQ5ODU3NX0.f7OI2MEo9LjD3c3VBwQJNqH36RBPO55VwuKOAstMlFA';
-const LOCAL_KEY = 'casachow_v3';
+const LOCAL_KEY = 'casachow_v4'; // bumped from v3 to bust stale cache
+const EDIT_PASSWORD = 'Casachow123@';
 
 // Sidebar volgorde — exact zoals gevraagd
 const SECTION_ORDER = [
@@ -354,6 +382,60 @@ const PORNSTAR_PERMANENT = {
   ]
 };
 
+// ========== PASSWORD ==========
+let editUnlocked = sessionStorage.getItem('casachow_edit') === '1';
+
+function openPwModal() {
+  document.getElementById('pw-modal-bg').classList.add('open');
+  document.getElementById('pw-input').value = '';
+  document.getElementById('pw-error').textContent = '';
+  setTimeout(() => document.getElementById('pw-input').focus(), 80);
+}
+function closePwModal() {
+  document.getElementById('pw-modal-bg').classList.remove('open');
+}
+function pwBgClick(e) {
+  if (e.target === document.getElementById('pw-modal-bg')) closePwModal();
+}
+function pwSubmit() {
+  const val = document.getElementById('pw-input').value;
+  if (val === EDIT_PASSWORD) {
+    editUnlocked = true;
+    sessionStorage.setItem('casachow_edit', '1');
+    closePwModal();
+    updateLockUI();
+    showToast('Bewerk modus actief ✓', 2200);
+    // herrender zodat edit-knoppen verschijnen
+    renderView(currentView);
+  } else {
+    document.getElementById('pw-error').textContent = 'Verkeerd wachtwoord';
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+  }
+}
+function lockEdit() {
+  editUnlocked = false;
+  sessionStorage.removeItem('casachow_edit');
+  updateLockUI();
+  renderView(currentView);
+}
+function updateLockUI() {
+  const btn = document.getElementById('lock-toggle-btn');
+  if (!btn) return;
+  if (editUnlocked) {
+    btn.textContent = '🔓 Vergrendelen';
+    btn.classList.add('unlocked');
+    btn.onclick = lockEdit;
+  } else {
+    btn.textContent = '🔒 Bewerken';
+    btn.classList.remove('unlocked');
+    btn.onclick = openPwModal;
+  }
+}
+function requireEdit(fn) {
+  if (editUnlocked) { fn(); } else { openPwModal(); }
+}
+
 // ========== STATE ==========
 let allData = {};
 let liveBatch = [];
@@ -365,6 +447,11 @@ let batchMult = 10;
 // ========== INIT ==========
 async function init() {
   buildSidebar();
+  updateLockUI();
+  // Verwijder oude cache-versies
+  try {
+    ['casachow_v1','casachow_v2','casachow_v3'].forEach(k => localStorage.removeItem(k));
+  } catch(e) {}
   // Toon cached data meteen als die er is
   try {
     const cached = localStorage.getItem(LOCAL_KEY);
@@ -441,7 +528,7 @@ function buildSidebar() {
   const addBtn = document.createElement('button');
   addBtn.className = 'nav-item nav-add';
   addBtn.textContent = '+ Toevoegen';
-  addBtn.onclick = () => showAddModal();
+  addBtn.onclick = () => requireEdit(() => showAddModal());
   nav.appendChild(addBtn);
 }
 
@@ -496,8 +583,8 @@ function renderBatch(content) {
     if (!c.permanent) {
       const rid = c._rowid || '';
       html += '<div style="margin-top:8px;display:flex;gap:6px;">' +
-        '<button class="btn-sm" onclick="openEdit(\'' + rid + '\',\'batch\')">&#9999; Bewerken</button>' +
-        '<button class="btn-sm danger" onclick="hideRecept(\'' + rid + '\')">&#128465;</button>' +
+        '<button class="btn-sm" onclick="requireEdit(()=>openEdit(\'' + rid + '\',\'batch\'))">&#9999; Bewerken</button>' +
+        '<button class="btn-sm danger" onclick="requireEdit(()=>hideRecept(\'' + rid + '\'))">&#128465;</button>' +
         '</div>';
     }
     html += '</div>';
@@ -527,12 +614,12 @@ function renderSection(id, label, content) {
       html += '<li><span>' + esc(ing.name) + '</span><span class="amt">' + esc(ing.amt || '') + '</span></li>';
     }
     html += '</ul><div class="card-actions">' +
-      '<button class="btn-sm" onclick="openEdit(\'' + rid + '\',\'section\')">&#9999; Bewerken</button>' +
-      '<button class="btn-sm danger" onclick="hideRecept(\'' + rid + '\')">&#128465;</button>' +
+      '<button class="btn-sm" onclick="requireEdit(()=>openEdit(\'' + rid + '\',\'section\'))">&#9999; Bewerken</button>' +
+      '<button class="btn-sm danger" onclick="requireEdit(()=>hideRecept(\'' + rid + '\'))">&#128465;</button>' +
       '</div></div>';
   }
 
-  html += '<button class="btn-add" onclick="showAddModal(\'' + id + '\',\'section\')">' +
+  html += '<button class="btn-add" onclick="requireEdit(()=>showAddModal(\'' + id + '\',\'section\'))">' +
     '<span style="font-size:20px;">+</span> Cocktail toevoegen</button></div>';
   content.innerHTML = html;
 }
@@ -555,12 +642,12 @@ function renderLosse(id, label, content) {
       html += '</ol>';
     }
     html += '<div style="margin-top:10px;display:flex;gap:6px;">' +
-      '<button class="btn-sm" onclick="openEdit(\'' + rid + '\',\'losse\')">&#9999; Bewerken</button>' +
-      '<button class="btn-sm danger" onclick="hideRecept(\'' + rid + '\')">&#128465;</button>' +
+      '<button class="btn-sm" onclick="requireEdit(()=>openEdit(\'' + rid + '\',\'losse\'))">&#9999; Bewerken</button>' +
+      '<button class="btn-sm danger" onclick="requireEdit(()=>hideRecept(\'' + rid + '\'))">&#128465;</button>' +
       '</div></div>';
   }
 
-  html += '<button class="btn-add" onclick="showAddModal(\'' + id + '\',\'losse\')" style="width:100%;margin-top:4px;">' +
+  html += '<button class="btn-add" onclick="requireEdit(()=>showAddModal(\'' + id + '\',\'losse\'))" style="width:100%;margin-top:4px;">' +
     '<span style="font-size:20px;">+</span> Recept toevoegen</button>';
   content.innerHTML = html;
 }
