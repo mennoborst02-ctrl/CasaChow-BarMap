@@ -651,9 +651,20 @@ function renderLosse(id, label, content) {
   for (const c of items) {
     const rid = c._rowid || '';
     const steps = c.steps || [];
+    const ings = c.ingredients || [];
     html += '<div class="recept-card"><h3>' + esc(c.name || '') + '</h3>';
+    if (c.note) {
+      html += '<div class="recept-supplies" style="margin-bottom:.5rem;">' + esc(c.note) + '</div>';
+    }
     if (c.supplies) {
       html += '<div class="recept-supplies"><strong style="color:var(--white-muted);">Benodigdheden:</strong> ' + esc(c.supplies) + '</div>';
+    }
+    if (ings.length) {
+      html += '<ul class="card-ing" style="margin:.5rem 0;">';
+      for (const ing of ings) {
+        html += '<li><span>' + esc(ing.name) + '</span><span class="amt">' + esc(ing.amt || '') + '</span></li>';
+      }
+      html += '</ul>';
     }
     if (steps.length) {
       html += '<ol class="recept-steps">';
