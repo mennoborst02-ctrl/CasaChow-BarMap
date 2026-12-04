@@ -186,9 +186,9 @@
   .pw-error{color:var(--red);font-size:12px;font-family:'DM Mono',monospace;min-height:16px;margin-bottom:.5rem}
   .pw-btn{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.06em;padding:9px 28px;background:var(--gold);color:var(--green-dark);border:none;border-radius:var(--radius);cursor:pointer;width:100%}
   .pw-btn:hover{opacity:.85}
-  .lock-btn{background:none;border:1px solid var(--border2);border-radius:var(--radius);color:var(--white-hint);font-size:12px;padding:4px 10px;cursor:pointer;font-family:'DM Mono',monospace;margin-left:auto;transition:all .15s;white-space:nowrap}
-  .lock-btn:hover{border-color:var(--gold);color:var(--gold)}
-  .lock-btn.unlocked{border-color:var(--gold);color:var(--gold)}
+  .lock-btn{background:var(--green-dark);border:2px solid var(--gold);border-radius:var(--radius);color:var(--gold);font-size:12px;padding:5px 12px;cursor:pointer;font-family:'DM Mono',monospace;margin-left:auto;transition:all .15s;white-space:nowrap;font-weight:600}
+  .lock-btn:hover{opacity:.8}
+  .lock-btn.unlocked{background:var(--gold);color:var(--green-dark);border-color:var(--gold)}
 
   /* TOAST */
   #toast{position:fixed;bottom:24px;right:24px;background:var(--green-dark);border:1px solid var(--gold);border-radius:var(--radius);padding:10px 16px;color:var(--white);font-size:13px;z-index:400;opacity:0;transition:opacity .3s;pointer-events:none;font-family:'DM Mono',monospace}
@@ -362,7 +362,7 @@ const SECTION_ORDER = [
   { id:'zomer2025',  label:'Zomer 2025',          type:'section', group:'Seizoenen' },
   { id:'winter2024', label:'Winter 2024',         type:'section', group:'Seizoenen' },
   { id:'zomer2024',  label:'Zomer 2024',          type:'section', group:'Seizoenen' },
-  { id:'classics',   label:'Classics & Losse',    type:'section', group:'Overig' },
+  { id:'extra',      label:'Classics & Losse',    type:'section', group:'Overig' },
   { id:'slush',      label:'Slush',               type:'losse',   group:'Overig' },
   { id:'nul',        label:'0.0',                 type:'section', group:'Overig' },
   { id:'siropen',    label:'Siropen & Infusies',  type:'losse',   group:'Overig' },
@@ -950,7 +950,9 @@ async function saveRecept() {
         body: JSON.stringify(payload)
       });
     } else {
-      payload.volgorde = 99;
+      // Siropen/losse: nieuwste bovenaan (laagste volgorde), overige secties onderaan
+      const losse_secties = ['siropen'];
+      payload.volgorde = losse_secties.includes(sectie) ? -Date.now() : Date.now();
       res = await fetch(SUPABASE_URL + '/rest/v1/recepten', {
         method: 'POST',
         headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
